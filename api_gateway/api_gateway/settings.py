@@ -150,3 +150,6 @@ JWT_SETTINGS = {
     'SECRET_KEY': os.getenv('JWT_SECRET_KEY', SHARED_JWT_SECRET),
 }
 
+# Rate limit threshold config
+RATE_LIMIT = int(os.getenv('RATE_LIMIT', 100))
+

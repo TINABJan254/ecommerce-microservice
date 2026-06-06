@@ -131,16 +131,17 @@ class GatewayView(View):
         return ip
 
     def is_rate_limited(self, ip_address):
-        # Limit 100 requests per minute
+        # Limit requests per minute based on settings (default to 100)
+        rate_limit = getattr(settings, 'RATE_LIMIT', 100)
         key = f"rate_limit_{ip_address}"
         current_count = cache.get(key, 0)
-        if current_count >= 100:
+        if current_count >= rate_limit:
             return True
         cache.set(key, current_count + 1, timeout=60)
         return False
 
     def get_service_url(self, path):
-        if path.startswith('api/users/'):
+        if path.startswith('api/users/') or path.startswith('api/admin/users/'):
             return settings.USER_SERVICE_URL
         elif path.startswith('api/products/') or path.startswith('api/categories/'):
             return settings.PRODUCT_SERVICE_URL

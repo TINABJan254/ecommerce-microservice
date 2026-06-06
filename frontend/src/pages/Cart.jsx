@@ -1,12 +1,9 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { useApp } from '../context/AppContext';
-import { Trash2, ShoppingBag, ArrowRight, MapPin, Clipboard } from 'lucide-react';
+import { Trash2, ShoppingBag, ArrowRight } from 'lucide-react';
 
 const Cart = ({ setTab }) => {
-  const { cart, updateCartQty, removeFromCart, checkoutCart, triggerAlert } = useApp();
-  const [shippingAddress, setShippingAddress] = useState('');
-  const [note, setNote] = useState('');
-  const [checkingOut, setCheckingOut] = useState(false);
+  const { cart, updateCartQty, removeFromCart } = useApp();
 
   const handleQtyChange = (itemId, currentQty, amount) => {
     const newQty = currentQty + amount;
@@ -14,24 +11,6 @@ const Cart = ({ setTab }) => {
       removeFromCart(itemId);
     } else {
       updateCartQty(itemId, newQty);
-    }
-  };
-
-  const handleCheckout = async (e) => {
-    e.preventDefault();
-    if (!shippingAddress.trim()) {
-      triggerAlert('Please enter a shipping address.', 'warning');
-      return;
-    }
-
-    setCheckingOut(true);
-    const result = await checkoutCart(shippingAddress, note);
-    setCheckingOut(false);
-
-    if (result.success) {
-      setShippingAddress('');
-      setNote('');
-      setTab('orders'); // Redirect to orders to see status and track shipping
     }
   };
 
@@ -161,49 +140,15 @@ const Cart = ({ setTab }) => {
               </span>
             </div>
 
-            {/* Checkout Form */}
-            <form onSubmit={handleCheckout}>
-              <div className="form-group">
-                <label className="form-label" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  <MapPin size={14} />
-                  Shipping Address
-                </label>
-                <textarea 
-                  className="form-control" 
-                  rows="3" 
-                  placeholder="Enter delivery address..." 
-                  value={shippingAddress}
-                  onChange={(e) => setShippingAddress(e.target.value)}
-                  disabled={checkingOut}
-                  required
-                />
-              </div>
-
-              <div className="form-group" style={{ marginBottom: '28px' }}>
-                <label className="form-label" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  <Clipboard size={14} />
-                  Order Notes (Optional)
-                </label>
-                <input 
-                  type="text"
-                  className="form-control" 
-                  placeholder="E.g. Deliver during office hours" 
-                  value={note}
-                  onChange={(e) => setNote(e.target.value)}
-                  disabled={checkingOut}
-                />
-              </div>
-
-              <button 
-                type="submit" 
-                className="btn btn-primary" 
-                style={{ width: '100%', padding: '14px', fontSize: '16px' }}
-                disabled={checkingOut}
-              >
-                {checkingOut ? 'Placing Order...' : 'Proceed to Checkout'}
-                <ArrowRight size={16} />
-              </button>
-            </form>
+            <button
+              type="button"
+              className="btn btn-primary"
+              style={{ width: '100%', padding: '14px', fontSize: '16px' }}
+              onClick={() => setTab('checkout')}
+            >
+              Proceed to Checkout
+              <ArrowRight size={16} />
+            </button>
           </div>
 
         </div>

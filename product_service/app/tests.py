@@ -142,3 +142,15 @@ class ProductServiceTests(APITestCase):
         self.product1.refresh_from_db()
         self.assertEqual(self.product1.name, 'Admin Mod Product')
         self.assertEqual(float(self.product1.price), 499.99)
+
+    def test_staff_can_create_product_with_category_id(self):
+        headers = self.get_auth_headers('STAFF')
+        data = {
+            'name': 'Staff Added Product 2',
+            'price': 25.00,
+            'sku': 'STAFF-002',
+            'category_id': self.category1.id
+        }
+        response = self.client.post(self.product_list_url, data, **headers)
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(Product.objects.filter(sku='STAFF-002').count(), 1)

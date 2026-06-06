@@ -24,6 +24,8 @@ export const AppProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [cart, setCart] = useState({ items: [], total_amount: '0.00' });
   const [alert, setAlert] = useState(null);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState('');
 
   // Trigger toast alert notification
   const triggerAlert = (message, type = 'success') => {
@@ -118,7 +120,7 @@ export const AppProvider = ({ children }) => {
       return false;
     }
     try {
-      const response = await fetch('/api/carts/items/', {
+      const response = await fetch('/api/carts/me/items/', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -127,7 +129,7 @@ export const AppProvider = ({ children }) => {
         body: JSON.stringify({ product_id: productId, quantity }),
       });
       const data = await response.json();
-      if (response.status === 201) {
+      if (response.status === 201 || response.status === 200) {
         triggerAlert('Item added to cart!', 'success');
         refreshCart();
         return true;
@@ -144,7 +146,7 @@ export const AppProvider = ({ children }) => {
   const updateCartQty = async (itemId, quantity) => {
     if (!token) return;
     try {
-      const response = await fetch(`/api/carts/items/${itemId}/`, {
+      const response = await fetch(`/api/carts/me/items/${itemId}/`, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
@@ -166,7 +168,7 @@ export const AppProvider = ({ children }) => {
   const removeFromCart = async (itemId) => {
     if (!token) return;
     try {
-      const response = await fetch(`/api/carts/items/${itemId}/`, {
+      const response = await fetch(`/api/carts/me/items/${itemId}/`, {
         method: 'DELETE',
         headers: { 'Authorization': `Bearer ${token}` },
       });
@@ -236,7 +238,11 @@ export const AppProvider = ({ children }) => {
       removeFromCart,
       clearCart,
       checkoutCart,
-      triggerAlert
+      triggerAlert,
+      searchQuery,
+      setSearchQuery,
+      selectedCategory,
+      setSelectedCategory
     }}>
       {children}
     </AppContext.Provider>
