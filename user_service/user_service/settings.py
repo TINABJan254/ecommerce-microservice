@@ -37,6 +37,8 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'rest_framework',
+    'app',
 ]
 
 MIDDLEWARE = [
@@ -115,3 +117,24 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.0/howto/static-files/
 
 STATIC_URL = 'static/'
+
+# Custom Authentication and Service Settings
+AUTH_USER_MODEL = 'app.User'
+
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': (
+        'app.authentication.JWTAuthentication',
+    ),
+    'DEFAULT_PERMISSION_CLASSES': (
+        'rest_framework.permissions.IsAuthenticated',
+    ),
+}
+
+import os
+JWT_SETTINGS = {
+    'SECRET_KEY': os.getenv('JWT_SECRET_KEY', SECRET_KEY),
+    'ACCESS_TOKEN_LIFETIME_MINUTES': int(os.getenv('JWT_ACCESS_LIFETIME_MINUTES', 15)),
+    'REFRESH_TOKEN_LIFETIME_DAYS': int(os.getenv('JWT_REFRESH_LIFETIME_DAYS', 7)),
+}
+
+CART_SERVICE_URL = os.getenv('CART_SERVICE_URL', 'http://localhost:8002/api/carts/')
