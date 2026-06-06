@@ -5,6 +5,7 @@ import {
   Plus, Trash2, Edit, Check, X, ShieldAlert, Truck, RefreshCw,
   BarChart2, TrendingUp, Activity, UserCheck, DollarSign
 } from 'lucide-react';
+import { formatVnd } from '../utils/format';
 
 const AdminPanel = () => {
   const { token, triggerAlert, user: loggedInUser } = useApp();
@@ -434,7 +435,7 @@ const AdminPanel = () => {
   };
 
   // Helper calculation for total revenue
-  const totalRev = payments.reduce((acc, curr) => acc + parseFloat(curr.amount), 0).toFixed(2);
+  const totalRev = payments.reduce((acc, curr) => acc + parseFloat(curr.amount), 0);
 
   return (
     <div className="container animate-fade-in" style={{ paddingBottom: '60px', textAlign: 'left' }}>
@@ -466,7 +467,7 @@ const AdminPanel = () => {
         <div className="kpi-card">
           <div className="kpi-card-content">
             <span className="kpi-card-label">Total Revenue</span>
-            <div className="kpi-card-value">${totalRev}</div>
+            <div className="kpi-card-value">{formatVnd(totalRev)}</div>
             <div className="kpi-card-trend trend-up">
               <TrendingUp size={12} />
               <span>+14.2% MoM growth</span>
@@ -531,9 +532,9 @@ const AdminPanel = () => {
         <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
           {[
             { id: 'overview', label: 'System Overview', icon: <BarChart2 size={16} /> },
-            { id: 'users', label: 'Users CRUD', icon: <Users size={16} /> },
-            { id: 'categories', label: 'Categories CRUD', icon: <Tag size={16} /> },
-            { id: 'products', label: 'Products CRUD', icon: <Package size={16} /> },
+            { id: 'users', label: 'User management', icon: <Users size={16} /> },
+            { id: 'categories', label: 'Categories management', icon: <Tag size={16} /> },
+            { id: 'products', label: 'Product management', icon: <Package size={16} /> },
             { id: 'orders-shipping', label: 'Orders & Shipping', icon: <ShoppingCart size={16} /> },
             { id: 'reviews', label: 'Reviews logs', icon: <MessageSquare size={16} /> },
             { id: 'payments', label: 'Payment logs', icon: <CreditCard size={16} /> },
@@ -564,7 +565,7 @@ const AdminPanel = () => {
             <div>
               <h3 style={{ fontSize: '20px', fontWeight: 700, marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <BarChart2 size={20} style={{ color: 'var(--accent-primary)' }} />
-                Monthly Revenue Sales Report (USD)
+                Monthly Revenue Sales Report (VND)
               </h3>
               
               {/* Pure CSS Bar chart */}
@@ -588,7 +589,7 @@ const AdminPanel = () => {
                       borderRadius: '4px 4px 0 0', 
                       position: 'relative' 
                     }} 
-                    title={`Month ${i+1}: $${(h * 150).toLocaleString()}`}
+                    title={`Month ${i+1}: ${formatVnd(h * 150)}`}
                   >
                     <span style={{ position: 'absolute', bottom: '-22px', left: '50%', transform: 'translateX(-50%)', fontSize: '11px', color: 'var(--text-secondary)', fontWeight: 500 }}>
                       M{i+1}
@@ -643,7 +644,7 @@ const AdminPanel = () => {
           {activeTab === 'users' && (
             <div>
               <div className="flex-between" style={{ marginBottom: '20px' }}>
-                <h3 style={{ fontSize: '20px', fontWeight: 700, margin: 0 }}>Account Operations (Users CRUD)</h3>
+                <h3 style={{ fontSize: '20px', fontWeight: 700, margin: 0 }}>User management</h3>
                 <button className="btn btn-primary" onClick={() => setShowAddForm(!showAddForm)}>
                   {showAddForm ? 'View Accounts' : 'Register New User'}
                 </button>
@@ -750,7 +751,7 @@ const AdminPanel = () => {
           {activeTab === 'categories' && (
             <div>
               <div className="flex-between" style={{ marginBottom: '20px' }}>
-                <h3 style={{ fontSize: '20px', fontWeight: 700, margin: 0 }}>Category Catalogue (Categories CRUD)</h3>
+                <h3 style={{ fontSize: '20px', fontWeight: 700, margin: 0 }}>Categories management</h3>
                 <button className="btn btn-primary" onClick={() => setShowAddForm(!showAddForm)}>
                   {showAddForm ? 'View List' : 'Create Category'}
                 </button>
@@ -809,7 +810,7 @@ const AdminPanel = () => {
           {activeTab === 'products' && (
             <div>
               <div className="flex-between" style={{ marginBottom: '20px' }}>
-                <h3 style={{ fontSize: '20px', fontWeight: 700, margin: 0 }}>Product Inventory (Products CRUD)</h3>
+                <h3 style={{ fontSize: '20px', fontWeight: 700, margin: 0 }}>Product management</h3>
                 <button className="btn btn-primary" onClick={() => setShowAddForm(!showAddForm)}>
                   {showAddForm ? 'View Catalogue' : 'Intake New Product'}
                 </button>
@@ -830,7 +831,7 @@ const AdminPanel = () => {
                   </div>
                   <div className="grid-cols-2">
                     <div className="form-group">
-                      <label className="form-label">Retail Price ($) *</label>
+                      <label className="form-label">Retail Price (VND) *</label>
                       <input type="number" step="0.01" className="form-control" value={prodPrice} onChange={e=>setProdPrice(e.target.value)} required />
                     </div>
                     <div className="form-group">
@@ -879,7 +880,7 @@ const AdminPanel = () => {
                           <td>#{p.id}</td>
                           <td style={{ color: 'var(--accent-primary)', fontWeight: 700, textTransform: 'uppercase', fontSize: '12px' }}>{p.brand}</td>
                           <td style={{ fontWeight: 600 }}>{p.name}</td>
-                          <td>${parseFloat(p.price).toFixed(2)}</td>
+                          <td>{formatVnd(p.price)}</td>
                           <td><code>{p.sku}</code></td>
                           <td>
                             <button className="btn btn-secondary" onClick={() => handleDeleteProduct(p.id)} style={{ padding: '6px' }} title="Delete Product">
@@ -918,7 +919,7 @@ const AdminPanel = () => {
                         <tr key={o.id}>
                           <td style={{ fontWeight: 600 }}>#{o.id}</td>
                           <td>Customer ID #{o.user_id}</td>
-                          <td style={{ fontWeight: 600 }}>${parseFloat(o.total_amount).toFixed(2)}</td>
+                          <td style={{ fontWeight: 600 }}>{formatVnd(o.total_amount)}</td>
                           <td>
                             {o.status === 'PENDING' && <span className="badge badge-pending">Pending</span>}
                             {o.status === 'PAID' && <span className="badge badge-paid">Paid</span>}
@@ -1116,7 +1117,7 @@ const AdminPanel = () => {
                         <td style={{ fontFamily: 'monospace', fontSize: '12px', color: 'var(--text-secondary)' }}>
                           {p.transaction_id}
                         </td>
-                        <td style={{ fontWeight: 700 }}>${parseFloat(p.amount).toFixed(2)}</td>
+                        <td style={{ fontWeight: 700 }}>{formatVnd(p.amount)}</td>
                         <td>
                           <span style={{ 
                             fontSize: '11px', fontWeight: 700, padding: '3px 8px', borderRadius: '4px',

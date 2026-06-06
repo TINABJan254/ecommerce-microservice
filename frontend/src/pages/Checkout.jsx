@@ -1,14 +1,32 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { ArrowLeft, CheckCircle, Clipboard, MapPin, PackageCheck } from 'lucide-react';
+import { formatVnd } from '../utils/format';
 
 const Checkout = ({ setTab }) => {
   const { cart, checkoutCart, triggerAlert } = useApp();
   const [shippingAddress, setShippingAddress] = useState('');
   const [note, setNote] = useState('');
   const [checkingOut, setCheckingOut] = useState(false);
+  const [productMap, setProductMap] = useState({});
 
   const totalItems = cart.items ? cart.items.reduce((acc, item) => acc + item.quantity, 0) : 0;
+
+  useEffect(() => {
+    fetchProducts();
+  }, []);
+
+  const fetchProducts = async () => {
+    try {
+      const response = await fetch('/api/products/');
+      if (response.status === 200) {
+        const data = await response.json();
+        setProductMap(Object.fromEntries(data.map(product => [product.id, product])));
+      }
+    } catch (e) {
+      setProductMap({});
+    }
+  };
 
   const handleCheckout = async (e) => {
     e.preventDefault();
@@ -112,17 +130,17 @@ const Checkout = ({ setTab }) => {
             {cart.items.map((item) => (
               <div key={item.id} className="checkout-item">
                 <div>
-                  <div style={{ fontWeight: 650 }}>Product ID: {item.product_id}</div>
+                  <div style={{ fontWeight: 650 }}>{productMap[item.product_id]?.name || 'Unknown product'}</div>
                   <div className="text-muted" style={{ fontSize: '13px' }}>Qty {item.quantity}</div>
                 </div>
-                <strong>${(item.quantity * parseFloat(item.price)).toFixed(2)}</strong>
+                <strong>{formatVnd(item.quantity * parseFloat(item.price))}</strong>
               </div>
             ))}
           </div>
 
           <div className="checkout-total-row">
             <span>Subtotal ({totalItems} items)</span>
-            <strong>${parseFloat(cart.total_amount).toFixed(2)}</strong>
+            <strong>{formatVnd(cart.total_amount)}</strong>
           </div>
           <div className="checkout-total-row">
             <span>Shipping</span>
@@ -130,7 +148,7 @@ const Checkout = ({ setTab }) => {
           </div>
           <div className="checkout-grand-total">
             <span>Total</span>
-            <strong>${parseFloat(cart.total_amount).toFixed(2)}</strong>
+            <strong>{formatVnd(cart.total_amount)}</strong>
           </div>
         </aside>
       </div>

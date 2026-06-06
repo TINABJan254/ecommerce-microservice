@@ -96,6 +96,69 @@ export const AppProvider = ({ children }) => {
     triggerAlert('Logged out successfully.', 'info');
   };
 
+  const logoutRef = React.useRef(logoutUser);
+  logoutRef.current = logoutUser;
+
+  // Global fetch interceptor to handle automatic token refresh on 401 response
+  useEffect(() => {
+    const originalFetch = window.fetch;
+
+    window.fetch = async (url, options = {}) => {
+      // Avoid intercepting the refresh token request itself to prevent recursion
+      if (typeof url === 'string' && url.includes('/api/users/refresh/')) {
+        return originalFetch(url, options);
+      }
+
+      let response = await originalFetch(url, options);
+
+      // If unauthorized (401), attempt to refresh the token
+      if (response.status === 401) {
+        const storedRefreshToken = localStorage.getItem('refreshToken');
+        if (storedRefreshToken) {
+          try {
+            const refreshResponse = await originalFetch('/api/users/refresh/', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+              },
+              body: JSON.stringify({ refresh: storedRefreshToken }),
+            });
+
+            if (refreshResponse.status === 200) {
+              const refreshData = await refreshResponse.json();
+              const newAccessToken = refreshData.access;
+
+              // Save new access token
+              localStorage.setItem('accessToken', newAccessToken);
+              setToken(newAccessToken);
+
+              // Retry the original request with the new access token
+              const headers = { ...options.headers };
+              headers['Authorization'] = `Bearer ${newAccessToken}`;
+
+              // Retry the original fetch
+              response = await originalFetch(url, { ...options, headers });
+            } else {
+              // Refresh token is invalid or expired, log out
+              logoutRef.current();
+            }
+          } catch (err) {
+            console.error('Failed to automatically refresh access token:', err);
+            logoutRef.current();
+          }
+        } else {
+          logoutRef.current();
+        }
+      }
+
+      return response;
+    };
+
+    return () => {
+      window.fetch = originalFetch;
+    };
+  }, [token, refreshToken]);
+
   // --- Cart Actions ---
   const refreshCart = async () => {
     if (!token) return;

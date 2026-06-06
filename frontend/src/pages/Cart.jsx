@@ -1,9 +1,27 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { Trash2, ShoppingBag, ArrowRight } from 'lucide-react';
+import { formatVnd } from '../utils/format';
 
 const Cart = ({ setTab }) => {
   const { cart, updateCartQty, removeFromCart } = useApp();
+  const [productMap, setProductMap] = useState({});
+
+  useEffect(() => {
+    fetchProducts();
+  }, []);
+
+  const fetchProducts = async () => {
+    try {
+      const response = await fetch('/api/products/');
+      if (response.status === 200) {
+        const data = await response.json();
+        setProductMap(Object.fromEntries(data.map(product => [product.id, product])));
+      }
+    } catch (e) {
+      setProductMap({});
+    }
+  };
 
   const handleQtyChange = (itemId, currentQty, amount) => {
     const newQty = currentQty + amount;
@@ -53,15 +71,17 @@ const Cart = ({ setTab }) => {
         
         {/* Cart Items List */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-          {cart.items.map((item) => (
-            <div 
-              key={item.id} 
-              className="glass-card" 
+          {cart.items.map((item) => {
+            const product = productMap[item.product_id];
+            return (
+            <div
+              key={item.id}
+              className="glass-card"
               style={{ padding: '20px', display: 'flex', gap: '20px', alignItems: 'center' }}
             >
               {/* Product preview */}
               <div style={{ 
-                background: 'linear-gradient(135deg, #27272a 0%, #18181b 100%)',
+                background: '#f9f9f9',
                 borderRadius: 'var(--radius-md)',
                 width: '90px',
                 height: '90px',
@@ -69,16 +89,26 @@ const Cart = ({ setTab }) => {
                 alignItems: 'center',
                 justifyContent: 'center',
                 color: 'var(--text-muted)',
-                fontSize: '12px'
+                fontSize: '12px',
+                overflow: 'hidden',
+                border: '1px solid var(--border-color)'
               }}>
-                <span>Product</span>
+                {product?.image_url ? (
+                  <img
+                    src={product.image_url}
+                    alt={product.name}
+                    style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                  />
+                ) : (
+                  <span>Product</span>
+                )}
               </div>
 
               {/* Item Info */}
               <div style={{ flex: 1, textAlign: 'left' }}>
-                <h3 style={{ fontSize: '18px', marginBottom: '4px' }}>Product ID: {item.product_id}</h3>
+                <h3 style={{ fontSize: '18px', marginBottom: '4px' }}>{product?.name || 'Unknown product'}</h3>
                 <p style={{ color: 'var(--accent-primary)', fontWeight: 700, fontSize: '15px' }}>
-                  ${parseFloat(item.price).toFixed(2)}
+                  {formatVnd(item.price)}
                 </p>
               </div>
 
@@ -110,7 +140,7 @@ const Cart = ({ setTab }) => {
                 <Trash2 size={16} style={{ color: 'var(--error)' }} />
               </button>
             </div>
-          ))}
+          )})}
         </div>
 
         {/* Order Summary / Checkout Panel */}
@@ -125,7 +155,7 @@ const Cart = ({ setTab }) => {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginBottom: '20px' }}>
               <div className="flex-between" style={{ fontSize: '15px', color: 'var(--text-secondary)' }}>
                 <span>Subtotal ({cart.items.reduce((acc, item) => acc + item.quantity, 0)} items)</span>
-                <span>${parseFloat(cart.total_amount).toFixed(2)}</span>
+                <span>{formatVnd(cart.total_amount)}</span>
               </div>
               <div className="flex-between" style={{ fontSize: '15px', color: 'var(--text-secondary)' }}>
                 <span>Shipping</span>
@@ -136,7 +166,7 @@ const Cart = ({ setTab }) => {
             <div className="flex-between" style={{ borderTop: '1px solid var(--border-color)', paddingTop: '16px', marginBottom: '28px' }}>
               <span style={{ fontSize: '16px', fontWeight: 600 }}>Total amount</span>
               <span style={{ fontSize: '24px', fontWeight: 700, color: 'var(--text-primary)' }}>
-                ${parseFloat(cart.total_amount).toFixed(2)}
+                {formatVnd(cart.total_amount)}
               </span>
             </div>
 

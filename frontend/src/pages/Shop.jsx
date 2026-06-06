@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useApp } from '../context/AppContext';
 import Stars from '../components/Stars';
 import { RefreshCw, X, MessageSquare, Plus, ShoppingCart, Info, ChevronDown, Clock, ShieldCheck } from 'lucide-react';
+import { formatVnd } from '../utils/format';
 
 const Shop = () => {
   const { 
@@ -17,6 +18,7 @@ const Shop = () => {
   
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
+  const [reviewStats, setReviewStats] = useState({});
   
   // Search & Filter local states
   const [search, setSearch] = useState('');
@@ -68,7 +70,7 @@ const Shop = () => {
   useEffect(() => {
     fetchCategories();
     fetchProducts({ search: searchQuery, category: selectedCategory });
-  }, [searchQuery, selectedCategory]);
+  }, [searchQuery, selectedCategory, token]);
 
   const fetchCategories = async () => {
     try {
@@ -102,11 +104,43 @@ const Shop = () => {
       if (response.status === 200) {
         const data = await response.json();
         setProducts(data);
+        fetchReviewStats(data);
       }
     } catch (e) {
       console.error('Failed to fetch products', e);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const fetchReviewStats = async (productList) => {
+    if (!token || !productList.length) {
+      setReviewStats({});
+      return;
+    }
+
+    try {
+      const response = await fetch('/api/reviews/', {
+        headers: { 'Authorization': `Bearer ${token}` },
+      });
+      if (response.status !== 200) {
+        setReviewStats({});
+        return;
+      }
+
+      const reviewsData = await response.json();
+      const stats = {};
+      productList.forEach(product => {
+        const productReviews = reviewsData.filter(review => review.product_id === product.id);
+        const count = productReviews.length;
+        const avg = count > 0
+          ? productReviews.reduce((sum, review) => sum + Number(review.rating || 0), 0) / count
+          : 0;
+        stats[product.id] = { avg, count };
+      });
+      setReviewStats(stats);
+    } catch (e) {
+      setReviewStats({});
     }
   };
 
@@ -219,16 +253,6 @@ const Shop = () => {
     ? (reviews.reduce((acc, r) => acc + r.rating, 0) / reviews.length).toFixed(1) 
     : '0.0';
 
-  // Helper for mock original prices (for visual discount strikethroughs)
-  const getOriginalPrice = (price, id) => {
-    const factor = 1 + (((id % 3) * 5 + 10) / 100); // 10%, 15%, or 20%
-    return (price * factor).toFixed(2);
-  };
-
-  const getDiscountPercent = (id) => {
-    return (id % 3) * 5 + 10; // 10%, 15%, or 20%
-  };
-
   return (
     <div className="container animate-fade-in" style={{ paddingBottom: '60px' }}>
       
@@ -318,21 +342,6 @@ const Shop = () => {
             </button>
           </div>
           
-          {/* Availability */}
-          <div className="filter-section">
-            <div className="filter-title">Availability</div>
-            <div className="filter-checkbox-group" style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-              <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '14px', cursor: 'pointer' }}>
-                <input type="checkbox" defaultChecked />
-                <span>In stock ({products.length})</span>
-              </label>
-              <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '14px', cursor: 'pointer' }}>
-                <input type="checkbox" />
-                <span>Out of stock (0)</span>
-              </label>
-            </div>
-          </div>
-
           {/* Price Range */}
           <div className="filter-section">
             <div className="filter-title">Price Range</div>
@@ -454,11 +463,6 @@ const Shop = () => {
                   className="product-card-wrapper" 
                   onClick={() => handleOpenProduct(product)}
                 >
-                  {/* Discount Badge */}
-                  <span className="card-discount-badge">
-                    -{getDiscountPercent(product.id)}%
-                  </span>
-
                   {/* Image Display */}
                   <div style={{ 
                     background: '#f9f9f9',
@@ -494,16 +498,17 @@ const Shop = () => {
                     
                     {/* Stars component */}
                     <div style={{ display: 'flex', alignItems: 'center', gap: '4px', marginBottom: '8px' }}>
-                      <Stars rating={4.5} size={13} />
-                      <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>(5.0)</span>
+                      <Stars rating={reviewStats[product.id]?.avg || 0} size={13} />
+                      <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
+                        ({reviewStats[product.id]?.count || 0})
+                      </span>
                     </div>
                   </div>
 
                   {/* Price info & Add buttons */}
                   <div className="flex-between" style={{ marginTop: 'auto', paddingTop: '12px', borderTop: '1px solid #f3f4f6' }}>
                     <div>
-                      <span className="price-original">${getOriginalPrice(product.price, product.id)}</span>
-                      <span className="price-sale">${parseFloat(product.price).toFixed(2)}</span>
+                      <span className="price-sale">{formatVnd(product.price)}</span>
                     </div>
                     
                     <button 
@@ -629,21 +634,15 @@ const Shop = () => {
                     {selectedProduct.name}
                   </h2>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <Stars rating={parseFloat(avgRating) || 4.5} size={15} />
-                    <span style={{ fontSize: '13px', fontWeight: 600 }}>{avgRating !== '0.0' ? avgRating : '4.5'}</span>
+                    <Stars rating={parseFloat(avgRating) || 0} size={15} />
+                    <span style={{ fontSize: '13px', fontWeight: 600 }}>{avgRating}</span>
                     <span style={{ fontSize: '13px', color: 'var(--text-muted)' }}>({reviews.length} customer reviews)</span>
                   </div>
                 </div>
 
                 <div style={{ display: 'flex', alignItems: 'baseline', gap: '10px' }}>
-                  <span style={{ fontSize: '15px', color: 'var(--text-secondary)', textDecoration: 'line-through' }}>
-                    ${getOriginalPrice(selectedProduct.price, selectedProduct.id)}
-                  </span>
                   <span style={{ fontSize: '28px', fontWeight: 700, color: 'var(--accent-primary)' }}>
-                    ${parseFloat(selectedProduct.price).toFixed(2)}
-                  </span>
-                  <span className="badge badge-canceled" style={{ fontSize: '11px', padding: '2px 8px' }}>
-                    Save {getDiscountPercent(selectedProduct.id)}%
+                    {formatVnd(selectedProduct.price)}
                   </span>
                 </div>
 
@@ -679,7 +678,6 @@ const Shop = () => {
                 <div style={{ fontSize: '13px', display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <span style={{ display: 'inline-block', width: '8px', height: '8px', borderRadius: '50%', background: '#10b981' }} />
                   <strong style={{ color: '#10b981' }}>In Stock</strong>
-                  <span style={{ color: 'var(--text-secondary)' }}>(Low Stock: 99 items left)</span>
                 </div>
 
                 {/* Quantity + cart actions */}
@@ -742,17 +740,12 @@ const Shop = () => {
                 { 
                   id: 'shipping', 
                   title: 'Shipping & Returns Policy', 
-                  content: 'Free standard shipping on orders over $50 within national boundaries. Express delivery options (1-2 days) are available at checkout. Returns are accepted within 30 days of receiving the order, provided items remain in original packaging.' 
+                  content: `Free standard shipping on orders over ${formatVnd(500000)} within national boundaries. Express delivery options (1-2 days) are available at checkout. Returns are accepted within 30 days of receiving the order, provided items remain in original packaging.` 
                 },
                 { 
                   id: 'materials', 
-                  title: 'Material Specifications', 
-                  content: 'Product specifications are maintained by the catalog team and can include material, size, compatibility, warranty, and usage notes depending on the category.' 
-                },
-                { 
-                  id: 'compat', 
-                  title: 'Compatibility Details', 
-                  content: 'Review the product description, SKU, and category information before completing checkout to ensure the item matches your needs.' 
+                  title: 'Description', 
+                  content: selectedProduct.description || 'No product description has been provided yet.' 
                 }
               ].map(item => (
                 <div key={item.id} className="detail-accordion">

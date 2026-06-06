@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useApp } from '../context/AppContext';
 import { Package, Plus, Clipboard, Tag, RefreshCw, AlertTriangle, CheckCircle, Search } from 'lucide-react';
+import { formatVnd } from '../utils/format';
 
 const StaffPanel = () => {
   const { token, triggerAlert } = useApp();
@@ -262,7 +263,7 @@ const StaffPanel = () => {
 
             <div className="grid-cols-2">
               <div className="form-group">
-                <label className="form-label">Retail Price ($) *</label>
+                <label className="form-label">Retail Price (VND) *</label>
                 <input 
                   type="number" 
                   step="0.01" 
@@ -429,7 +430,7 @@ const StaffPanel = () => {
                       <td style={{ color: 'var(--accent-primary)', fontWeight: 700, textTransform: 'uppercase', fontSize: '12px' }}>{product.brand}</td>
                       <td style={{ fontWeight: 600 }}>{product.name}</td>
                       <td><code>{product.sku}</code></td>
-                      <td style={{ fontWeight: 600 }}>${parseFloat(product.price).toFixed(2)}</td>
+                      <td style={{ fontWeight: 600 }}>{formatVnd(product.price)}</td>
                       <td style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>/{product.slug}</td>
                       <td>
                         <button className="btn btn-secondary" onClick={() => handleSelectExistingProduct(product)} style={{ padding: '6px 10px', fontSize: '12px' }}>

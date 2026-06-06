@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useApp } from '../context/AppContext';
 import { ShoppingCart, LogOut, LayoutDashboard, ShoppingBag, Shield, User, Phone, Heart, ChevronDown, Tag } from 'lucide-react';
+import { formatVnd } from '../utils/format';
 
 const Navbar = ({ currentTab, setTab }) => {
   const { user, cart, logoutUser, setSearchQuery, setSelectedCategory } = useApp();
@@ -66,12 +67,6 @@ const Navbar = ({ currentTab, setTab }) => {
             {user && user.role === 'CUSTOMER' && (
               <a href="#orders" onClick={(e) => handleTabChange(e, 'orders')} style={{ color: 'inherit', fontSize: '13px' }}>Track Order</a>
             )}
-            <span style={{ opacity: 0.3 }}>|</span>
-            <span style={{ fontSize: '13px' }}>Help Center</span>
-            <span style={{ opacity: 0.3 }}>|</span>
-            <span style={{ fontSize: '13px' }}>USD $</span>
-            <span style={{ opacity: 0.3 }}>|</span>
-            <span style={{ fontSize: '13px' }}>English</span>
           </div>
         </div>
       </div>
@@ -177,7 +172,7 @@ const Navbar = ({ currentTab, setTab }) => {
                 )}
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', fontSize: '12px', lineHeight: 1.1 }}>
-                <span style={{ color: 'var(--text-secondary)' }}>${parseFloat(cart.total_amount).toFixed(2)}</span>
+                <span style={{ color: 'var(--text-secondary)' }}>{formatVnd(cart.total_amount)}</span>
                 <span style={{ fontWeight: '600' }}>My Cart</span>
               </div>
             </a>
@@ -372,17 +367,8 @@ const Navbar = ({ currentTab, setTab }) => {
             {/* Nav links */}
             <div style={{ display: 'flex', gap: '24px', alignItems: 'center', height: '100%' }}>
               <a href="#shop" onClick={handleHomeClick} style={navLinkStyle(currentTab === 'shop')}>Home</a>
-              <a href="#shop" onClick={handleHomeClick} style={navLinkStyle(false)}>Shop</a>
-              <a href="#shop" onClick={handleHomeClick} style={navLinkStyle(false)}>Categories</a>
-              <a href="#shop" onClick={handleHomeClick} style={navLinkStyle(false)}>Contact</a>
             </div>
 
-          </div>
-
-          {/* Deal Badge */}
-          <div className="deal-badge">
-            <Tag size={13} />
-            <span>Catalog</span>
           </div>
 
         </div>

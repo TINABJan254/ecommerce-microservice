@@ -1,11 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { useApp } from '../context/AppContext';
 import { CreditCard, Truck, RefreshCw, X, AlertCircle, ShoppingBag, Eye } from 'lucide-react';
+import { formatVnd } from '../utils/format';
 
 const Orders = () => {
   const { token, triggerAlert } = useApp();
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [productMap, setProductMap] = useState({});
 
   // Selected Order details modal (items display)
   const [selectedOrder, setSelectedOrder] = useState(null);
@@ -19,7 +21,20 @@ const Orders = () => {
 
   useEffect(() => {
     fetchOrders();
+    fetchProducts();
   }, []);
+
+  const fetchProducts = async () => {
+    try {
+      const response = await fetch('/api/products/');
+      if (response.status === 200) {
+        const data = await response.json();
+        setProductMap(Object.fromEntries(data.map(product => [product.id, product])));
+      }
+    } catch (e) {
+      setProductMap({});
+    }
+  };
 
   const fetchOrders = async () => {
     if (!token) return;
@@ -167,7 +182,7 @@ const Orders = () => {
                     </td>
                     <td>{totalItems} items</td>
                     <td style={{ fontWeight: 600, color: 'var(--text-primary)' }}>
-                      ${parseFloat(order.total_amount).toFixed(2)}
+                      {formatVnd(order.total_amount)}
                     </td>
                     <td>{getStatusBadge(order.status)}</td>
                     <td>
@@ -226,7 +241,7 @@ const Orders = () => {
           right: 0,
           bottom: 0,
           zIndex: 5000,
-          background: 'rgba(9, 9, 11, 0.85)',
+          background: 'rgba(17, 24, 39, 0.35)',
           backdropFilter: 'blur(8px)',
           display: 'flex',
           alignItems: 'center',
@@ -238,7 +253,8 @@ const Orders = () => {
             maxWidth: '600px',
             position: 'relative',
             padding: '36px',
-            textAlign: 'left'
+            textAlign: 'left',
+            background: '#ffffff'
           }}>
             <button 
               className="btn btn-secondary" 
@@ -262,11 +278,11 @@ const Orders = () => {
               {selectedOrder.items && selectedOrder.items.map((item) => (
                 <div key={item.id} className="flex-between" style={{ padding: '12px', background: 'var(--bg-secondary)', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-color)' }}>
                   <div>
-                    <div style={{ fontWeight: 600 }}>Product ID: {item.product_id}</div>
-                    <div style={{ fontSize: '13px', color: 'var(--text-muted)' }}>Qty: {item.quantity} × ${parseFloat(item.price).toFixed(2)}</div>
+                    <div style={{ fontWeight: 600 }}>{productMap[item.product_id]?.name || 'Unknown product'}</div>
+                    <div style={{ fontSize: '13px', color: 'var(--text-muted)' }}>Qty: {item.quantity} x {formatVnd(item.price)}</div>
                   </div>
                   <div style={{ fontWeight: 700 }}>
-                    ${(item.quantity * parseFloat(item.price)).toFixed(2)}
+                    {formatVnd(item.quantity * parseFloat(item.price))}
                   </div>
                 </div>
               ))}
@@ -275,7 +291,7 @@ const Orders = () => {
             <div className="flex-between" style={{ borderTop: '1px solid var(--border-color)', paddingTop: '16px' }}>
               <span style={{ fontWeight: 600 }}>Total amount:</span>
               <span style={{ fontSize: '20px', fontWeight: 700, color: 'var(--accent-primary)' }}>
-                ${parseFloat(selectedOrder.total_amount).toFixed(2)}
+                {formatVnd(selectedOrder.total_amount)}
               </span>
             </div>
           </div>
@@ -291,7 +307,7 @@ const Orders = () => {
           right: 0,
           bottom: 0,
           zIndex: 5000,
-          background: 'rgba(9, 9, 11, 0.85)',
+          background: 'rgba(17, 24, 39, 0.35)',
           backdropFilter: 'blur(8px)',
           display: 'flex',
           alignItems: 'center',
@@ -303,7 +319,8 @@ const Orders = () => {
             maxWidth: '500px',
             position: 'relative',
             padding: '36px',
-            textAlign: 'left'
+            textAlign: 'left',
+            background: '#ffffff'
           }}>
             <button 
               className="btn btn-secondary" 

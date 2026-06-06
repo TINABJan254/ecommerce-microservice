@@ -511,18 +511,6 @@ a {
   border-color: var(--border-color-hover);
   box-shadow: var(--shadow-lg);
 }
-.card-discount-badge {
-  position: absolute;
-  top: 12px;
-  left: 12px;
-  background: var(--accent-primary);
-  color: white;
-  font-size: 11px;
-  font-weight: 700;
-  padding: 4px 8px;
-  border-radius: var(--radius-sm);
-  z-index: 10;
-}
 .price-original {
   font-size: 14px;
   color: var(--text-muted);
