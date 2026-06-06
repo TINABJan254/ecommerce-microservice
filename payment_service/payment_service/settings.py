@@ -37,6 +37,8 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'rest_framework',
+    'app',
 ]
 
 MIDDLEWARE = [
@@ -115,3 +117,24 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.0/howto/static-files/
 
 STATIC_URL = 'static/'
+
+# Custom Authentication and shared JWT Settings
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': (
+        'app.authentication.JWTAuthentication',
+    ),
+    'DEFAULT_PERMISSION_CLASSES': (
+        'rest_framework.permissions.IsAuthenticated', # Default is IsAuthenticated for payments
+    ),
+}
+
+import os
+# The shared secret key used by user-service for JWT verification
+SHARED_JWT_SECRET = 'django-insecure-^-d)@*(80&hy3*t6v3*d6th^@m$b)(5q4!r3o^))$2)r-a0(wb'
+
+JWT_SETTINGS = {
+    'SECRET_KEY': os.getenv('JWT_SECRET_KEY', SHARED_JWT_SECRET),
+}
+
+# Endpoint for updating order status
+ORDER_SERVICE_URL = os.getenv('ORDER_SERVICE_URL', 'http://localhost:8000/api/orders/')
