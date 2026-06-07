@@ -10,6 +10,7 @@ from django.utils import timezone
 from app.models import Shipment, ShipmentStatus
 from app.serializers import ShipmentSerializer
 from app.permissions import IsAdminUser
+from app.pagination import OptionalPageNumberPagination
 
 logger = logging.getLogger(__name__)
 
@@ -75,6 +76,7 @@ def verify_order_ownership(order_id: int, auth_header: str) -> bool:
 class ShipmentViewSet(viewsets.ModelViewSet):
     queryset = Shipment.objects.all().order_by('-created_at')
     serializer_class = ShipmentSerializer
+    pagination_class = OptionalPageNumberPagination
 
     def get_permissions(self):
         if self.action == 'get_by_order_id':

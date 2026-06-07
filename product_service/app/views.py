@@ -1,11 +1,14 @@
 from rest_framework import viewsets, permissions
+from django.db.models import Q
 from app.models import Category, Product
 from app.serializers import CategorySerializer, ProductSerializer
 from app.permissions import IsAdminUser, IsStaffUser
+from app.pagination import OptionalPageNumberPagination
 
 class CategoryViewSet(viewsets.ModelViewSet):
     queryset = Category.objects.all().order_by('name')
     serializer_class = CategorySerializer
+    pagination_class = OptionalPageNumberPagination
 
     def get_permissions(self):
         if self.action in ['list', 'retrieve']:
@@ -16,6 +19,7 @@ class CategoryViewSet(viewsets.ModelViewSet):
 
 class ProductViewSet(viewsets.ModelViewSet):
     serializer_class = ProductSerializer
+    pagination_class = OptionalPageNumberPagination
 
     def get_permissions(self):
         if self.action in ['list', 'retrieve']:
@@ -32,7 +36,11 @@ class ProductViewSet(viewsets.ModelViewSet):
         # Search by product name
         search_query = self.request.query_params.get('search')
         if search_query:
-            queryset = queryset.filter(name__icontains=search_query)
+            queryset = queryset.filter(
+                Q(name__icontains=search_query) |
+                Q(brand__icontains=search_query) |
+                Q(sku__icontains=search_query)
+            )
             
         # Filter by category slug
         category_slug = self.request.query_params.get('category')

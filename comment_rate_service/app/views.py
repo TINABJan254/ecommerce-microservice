@@ -6,6 +6,7 @@ from rest_framework.response import Response
 from app.models import Review
 from app.serializers import ReviewSerializer
 from app.permissions import ReviewPermission
+from app.pagination import OptionalPageNumberPagination
 
 logger = logging.getLogger(__name__)
 
@@ -16,6 +17,7 @@ class ReviewViewSet(mixins.CreateModelMixin,
                     viewsets.GenericViewSet):
     serializer_class = ReviewSerializer
     permission_classes = [ReviewPermission]
+    pagination_class = OptionalPageNumberPagination
 
     def get_queryset(self):
         queryset = Review.objects.all()

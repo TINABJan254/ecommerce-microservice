@@ -2,12 +2,15 @@ import React, { useState, useEffect } from 'react';
 import { useApp } from '../context/AppContext';
 import { Package, Plus, Clipboard, Tag, RefreshCw, AlertTriangle, CheckCircle, Search } from 'lucide-react';
 import { formatVnd } from '../utils/format';
+import Pagination from '../components/Pagination';
+import { buildPagedUrl, emptyPagination, getListResults, getPaginationMeta } from '../utils/pagination';
 
 const StaffPanel = () => {
   const { token, triggerAlert } = useApp();
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [productPagination, setProductPagination] = useState(emptyPagination());
 
   // New Product Form State
   const [name, setName] = useState('');
@@ -27,17 +30,18 @@ const StaffPanel = () => {
   const [lookupQuery, setLookupQuery] = useState('');
 
   useEffect(() => {
-    fetchProducts();
+    fetchProducts(1);
     fetchCategories();
   }, []);
 
-  const fetchProducts = async () => {
+  const fetchProducts = async (page = productPagination.page || 1, query = lookupQuery) => {
     setLoading(true);
     try {
-      const response = await fetch('/api/products/');
+      const response = await fetch(buildPagedUrl('/api/products/', page, 10, { search: query }));
       if (response.status === 200) {
         const data = await response.json();
-        setProducts(data);
+        setProducts(getListResults(data));
+        setProductPagination(getPaginationMeta(data, page));
       }
     } catch (e) {
       console.error(e);
@@ -48,9 +52,9 @@ const StaffPanel = () => {
 
   const fetchCategories = async () => {
     try {
-      const response = await fetch('/api/categories/');
+      const response = await fetch('/api/categories/?all=true');
       if (response.status === 200) {
-        const data = await response.json();
+        const data = getListResults(await response.json());
         setCategories(data);
       }
     } catch (e) {
@@ -103,7 +107,7 @@ const StaffPanel = () => {
         setCategoryId('');
         setIntakeQuantity(1);
         setShowAddForm(false);
-        fetchProducts(); // Refresh catalog list
+        fetchProducts(productPagination.page); // Refresh catalog list
       } else {
         const msg = data.error || (typeof data === 'object' ? Object.entries(data).map(([k, v]) => `${k}: ${Array.isArray(v) ? v[0] : v}`).join(', ') : '') || 'Failed to add product.';
         triggerAlert(msg, 'error');
@@ -159,7 +163,7 @@ const StaffPanel = () => {
         <div style={{ display: 'flex', gap: '12px' }}>
           <button 
             className="btn btn-secondary" 
-            onClick={() => { fetchProducts(); fetchCategories(); }} 
+            onClick={() => { fetchProducts(productPagination.page); fetchCategories(); }} 
             style={{ padding: '8px 12px' }}
             title="Refresh Inventory"
           >
@@ -379,7 +383,10 @@ const StaffPanel = () => {
                 className="form-control" 
                 placeholder="Lookup existing product in catalog by SKU, name, or brand..."
                 value={lookupQuery}
-                onChange={(e) => setLookupQuery(e.target.value)}
+                onChange={(e) => {
+                  setLookupQuery(e.target.value);
+                  fetchProducts(1, e.target.value);
+                }}
                 style={{ paddingLeft: '44px' }}
               />
             </div>
@@ -443,6 +450,7 @@ const StaffPanel = () => {
               </tbody>
             </table>
           </div>
+          <Pagination pagination={productPagination} onPageChange={(page) => fetchProducts(page)} />
           </div>
 
           <aside className="glass-card intake-action-panel">

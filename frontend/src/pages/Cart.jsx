@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { Trash2, ShoppingBag, ArrowRight } from 'lucide-react';
 import { formatVnd } from '../utils/format';
+import { getListResults } from '../utils/pagination';
 
 const Cart = ({ setTab }) => {
   const { cart, updateCartQty, removeFromCart } = useApp();
@@ -13,9 +14,9 @@ const Cart = ({ setTab }) => {
 
   const fetchProducts = async () => {
     try {
-      const response = await fetch('/api/products/');
+      const response = await fetch('/api/products/?all=true');
       if (response.status === 200) {
-        const data = await response.json();
+        const data = getListResults(await response.json());
         setProductMap(Object.fromEntries(data.map(product => [product.id, product])));
       }
     } catch (e) {

@@ -11,6 +11,7 @@ from django.utils import timezone
 from app.models import Payment, PaymentStatus, PaymentMethod
 from app.serializers import PaymentSerializer
 from app.permissions import IsAdminUser
+from app.pagination import OptionalPageNumberPagination
 
 logger = logging.getLogger(__name__)
 
@@ -60,6 +61,7 @@ def notify_order_paid(order_id: int) -> bool:
 
 class PaymentViewSet(viewsets.ModelViewSet):
     serializer_class = PaymentSerializer
+    pagination_class = OptionalPageNumberPagination
 
     def get_permissions(self):
         if self.action == 'create':

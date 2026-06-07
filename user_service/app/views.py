@@ -5,6 +5,7 @@ from app.models import User, RefreshToken, Role
 from app.serializers import UserSerializer, UserRegisterSerializer, UserLoginSerializer, AdminUserSerializer
 from app.jwt_utils import generate_access_token, generate_refresh_token, hash_token
 from app.integrations import create_user_cart
+from app.pagination import OptionalPageNumberPagination
 
 class IsAdminUserRole(permissions.BasePermission):
     """
@@ -99,3 +100,4 @@ class AdminUserViewSet(viewsets.ModelViewSet):
     queryset = User.objects.all().order_by('-created_at')
     serializer_class = AdminUserSerializer
     permission_classes = [IsAdminUserRole]
+    pagination_class = OptionalPageNumberPagination

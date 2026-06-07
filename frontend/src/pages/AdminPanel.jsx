@@ -6,6 +6,8 @@ import {
   BarChart2, TrendingUp, Activity, UserCheck, DollarSign
 } from 'lucide-react';
 import { formatVnd } from '../utils/format';
+import Pagination from '../components/Pagination';
+import { buildPagedUrl, emptyPagination, getListResults, getPaginationMeta } from '../utils/pagination';
 
 const AdminPanel = () => {
   const { token, triggerAlert, user: loggedInUser } = useApp();
@@ -21,6 +23,15 @@ const AdminPanel = () => {
   const [reviews, setReviews] = useState([]);
   const [payments, setPayments] = useState([]);
   const [paymentSearch, setPaymentSearch] = useState('');
+  const [pagination, setPagination] = useState({
+    users: emptyPagination(),
+    categories: emptyPagination(),
+    products: emptyPagination(),
+    orders: emptyPagination(),
+    shipments: emptyPagination(),
+    reviews: emptyPagination(),
+    payments: emptyPagination(),
+  });
 
   // Editing / Form states
   const [showAddForm, setShowAddForm] = useState(false);
@@ -66,13 +77,13 @@ const AdminPanel = () => {
   }, [activeTab]);
 
   const fetchDashboardStats = () => {
-    fetchUsers();
-    fetchCategories();
-    fetchProducts();
-    fetchOrders();
-    fetchReviews();
-    fetchPayments();
-    fetchShipments();
+    fetchUsers(1);
+    fetchCategories(1);
+    fetchProducts(1);
+    fetchOrders(1);
+    fetchReviews(1);
+    fetchPayments('', 1);
+    fetchShipments(1);
   };
 
   const fetchTabData = () => {
@@ -84,115 +95,133 @@ const AdminPanel = () => {
         fetchDashboardStats();
         break;
       case 'users':
-        fetchUsers();
+        fetchUsers(1);
         break;
       case 'categories':
-        fetchCategories();
+        fetchCategories(1);
         break;
       case 'products':
-        fetchProducts();
-        fetchCategories(); // Needed for dropdown
+        fetchProducts(1);
+        fetchCategories(1, true); // Needed for dropdown
         break;
       case 'orders-shipping':
-        fetchOrders();
-        fetchShipments();
+        fetchOrders(1);
+        fetchShipments(1);
         break;
       case 'reviews':
-        fetchReviews();
+        fetchReviews(1);
         break;
       case 'payments':
-        fetchPayments();
+        fetchPayments(paymentSearch, 1);
         break;
       default:
         break;
     }
   };
 
+  const updatePagination = (key, data, page) => {
+    setPagination(prev => ({
+      ...prev,
+      [key]: getPaginationMeta(data, page),
+    }));
+  };
+
   // --- API Fetch Hooks ---
-  const fetchUsers = async () => {
+  const fetchUsers = async (page = pagination.users.page || 1) => {
     setLoading(true);
     try {
-      const response = await fetch('/api/admin/users/', {
+      const response = await fetch(buildPagedUrl('/api/admin/users/', page), {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       if (response.status === 200) {
-        setUsers(await response.json());
+        const data = await response.json();
+        setUsers(getListResults(data));
+        updatePagination('users', data, page);
       }
     } catch (e) { console.error(e); }
     setLoading(false);
   };
 
-  const fetchCategories = async () => {
+  const fetchCategories = async (page = pagination.categories.page || 1, all = false) => {
     setLoading(true);
     try {
-      const response = await fetch('/api/categories/');
+      const response = await fetch(all ? '/api/categories/?all=true' : buildPagedUrl('/api/categories/', page));
       if (response.status === 200) {
-        setCategories(await response.json());
+        const data = await response.json();
+        setCategories(getListResults(data));
+        if (!all) updatePagination('categories', data, page);
       }
     } catch (e) { console.error(e); }
     setLoading(false);
   };
 
-  const fetchProducts = async () => {
+  const fetchProducts = async (page = pagination.products.page || 1) => {
     setLoading(true);
     try {
-      const response = await fetch('/api/products/');
+      const response = await fetch(buildPagedUrl('/api/products/', page));
       if (response.status === 200) {
-        setProducts(await response.json());
+        const data = await response.json();
+        setProducts(getListResults(data));
+        updatePagination('products', data, page);
       }
     } catch (e) { console.error(e); }
     setLoading(false);
   };
 
-  const fetchOrders = async () => {
+  const fetchOrders = async (page = pagination.orders.page || 1) => {
     setLoading(true);
     try {
-      const response = await fetch('/api/orders/', {
+      const response = await fetch(buildPagedUrl('/api/orders/', page), {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       if (response.status === 200) {
-        setOrders(await response.json());
+        const data = await response.json();
+        setOrders(getListResults(data));
+        updatePagination('orders', data, page);
       }
     } catch (e) { console.error(e); }
     setLoading(false);
   };
 
-  const fetchShipments = async () => {
+  const fetchShipments = async (page = pagination.shipments.page || 1) => {
     try {
-      const response = await fetch('/api/shipments/', {
+      const response = await fetch(buildPagedUrl('/api/shipments/', page), {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       if (response.status === 200) {
-        setShipments(await response.json());
+        const data = await response.json();
+        setShipments(getListResults(data));
+        updatePagination('shipments', data, page);
       }
     } catch (e) { console.error(e); }
   };
 
-  const fetchReviews = async () => {
+  const fetchReviews = async (page = pagination.reviews.page || 1) => {
     setLoading(true);
     try {
-      const response = await fetch('/api/reviews/', {
+      const response = await fetch(buildPagedUrl('/api/reviews/', page), {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       if (response.status === 200) {
-        setReviews(await response.json());
+        const data = await response.json();
+        setReviews(getListResults(data));
+        updatePagination('reviews', data, page);
       }
     } catch (e) { console.error(e); }
     setLoading(false);
   };
 
-  const fetchPayments = async (searchQuery = '') => {
+  const fetchPayments = async (searchQuery = paymentSearch, page = pagination.payments.page || 1) => {
     setLoading(true);
     try {
-      let url = '/api/payments/';
-      if (searchQuery) {
-        url += `?search=${encodeURIComponent(searchQuery)}`;
-      }
+      const url = buildPagedUrl('/api/payments/', page, 10, { search: searchQuery });
       const response = await fetch(url, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       if (response.status === 200) {
-        setPayments(await response.json());
+        const data = await response.json();
+        setPayments(getListResults(data));
+        updatePagination('payments', data, page);
       }
     } catch (e) { console.error(e); }
     setLoading(false);
@@ -263,7 +292,7 @@ const AdminPanel = () => {
         triggerAlert(editingUserId ? 'User updated successfully!' : 'User created successfully!', 'success');
         resetUserForm();
         setShowAddForm(false);
-        fetchUsers();
+        fetchUsers(pagination.users.page);
       } else {
         const msg = data.error || (typeof data === 'object' ? Object.entries(data).map(([k, v]) => `${k}: ${Array.isArray(v) ? v[0] : v}`).join(', ') : '') || 'Failed to create user.';
         triggerAlert(msg, 'error');
@@ -281,7 +310,7 @@ const AdminPanel = () => {
       });
       if (response.status === 204) {
         triggerAlert('User deleted.', 'info');
-        fetchUsers();
+        fetchUsers(pagination.users.page);
       } else {
         triggerAlert('Failed to delete user.', 'error');
       }
@@ -305,7 +334,7 @@ const AdminPanel = () => {
         triggerAlert(editingCategoryId ? 'Category updated!' : 'Category created!', 'success');
         resetCategoryForm();
         setShowAddForm(false);
-        fetchCategories();
+        fetchCategories(pagination.categories.page);
       } else {
         const msg = data.error || (typeof data === 'object' ? Object.entries(data).map(([k, v]) => `${k}: ${Array.isArray(v) ? v[0] : v}`).join(', ') : '') || 'Failed to create category.';
         triggerAlert(msg, 'error');
@@ -323,7 +352,7 @@ const AdminPanel = () => {
       });
       if (response.status === 204) {
         triggerAlert('Category deleted.', 'info');
-        fetchCategories();
+        fetchCategories(pagination.categories.page);
       }
     } catch (e) { triggerAlert('Error.', 'error'); }
   };
@@ -357,7 +386,7 @@ const AdminPanel = () => {
         setProdImage('');
         setProdDesc('');
         setShowAddForm(false);
-        fetchProducts();
+        fetchProducts(pagination.products.page);
       } else {
         const data = await response.json();
         const msg = data.error || (typeof data === 'object' ? Object.entries(data).map(([k, v]) => `${k}: ${Array.isArray(v) ? v[0] : v}`).join(', ') : '') || 'Failed to create product.';
@@ -376,7 +405,7 @@ const AdminPanel = () => {
       });
       if (response.status === 204) {
         triggerAlert('Product deleted.', 'info');
-        fetchProducts();
+        fetchProducts(pagination.products.page);
       }
     } catch (e) { triggerAlert('Error.', 'error'); }
   };
@@ -390,7 +419,7 @@ const AdminPanel = () => {
       });
       if (response.status === 204) {
         triggerAlert('Comment deleted.', 'info');
-        fetchReviews();
+        fetchReviews(pagination.reviews.page);
       }
     } catch (e) { triggerAlert('Error.', 'error'); }
   };
@@ -407,7 +436,7 @@ const AdminPanel = () => {
       });
       if (response.status === 200) {
         triggerAlert(`Order status updated to ${newStatus}`, 'success');
-        fetchOrders();
+        fetchOrders(pagination.orders.page);
       }
     } catch (e) { triggerAlert('Error.', 'error'); }
   };
@@ -437,8 +466,8 @@ const AdminPanel = () => {
         setShipMethod('');
         setShipStatus('PREPARING');
         setShowAddForm(false);
-        fetchOrders();
-        fetchShipments();
+        fetchOrders(pagination.orders.page);
+        fetchShipments(pagination.shipments.page);
       } else {
         const data = await response.json();
         const msg = data.error || (typeof data === 'object' ? Object.entries(data).map(([k, v]) => `${k}: ${Array.isArray(v) ? v[0] : v}`).join(', ') : '') || 'Failed to dispatch shipment.';
@@ -460,8 +489,8 @@ const AdminPanel = () => {
       });
       if (response.status === 200) {
         triggerAlert(`Shipment status updated to ${newStatus}`, 'success');
-        fetchOrders();
-        fetchShipments();
+        fetchOrders(pagination.orders.page);
+        fetchShipments(pagination.shipments.page);
       }
     } catch (e) { triggerAlert('Error.', 'error'); }
   };
@@ -476,7 +505,7 @@ const AdminPanel = () => {
 
   const handlePaymentSearchSubmit = (e) => {
     e.preventDefault();
-    fetchPayments(paymentSearch);
+    fetchPayments(paymentSearch, 1);
   };
 
   // Helper calculation for total revenue
@@ -527,7 +556,7 @@ const AdminPanel = () => {
         <div className="kpi-card">
           <div className="kpi-card-content">
             <span className="kpi-card-label">Active Orders</span>
-            <div className="kpi-card-value">{orders.length}</div>
+            <div className="kpi-card-value">{pagination.orders.count || orders.length}</div>
             <div className="kpi-card-trend trend-up">
               <TrendingUp size={12} />
               <span>{orders.filter(o => o.status === 'PENDING').length} pending dispatch</span>
@@ -542,10 +571,10 @@ const AdminPanel = () => {
         <div className="kpi-card">
           <div className="kpi-card-content">
             <span className="kpi-card-label">Catalog Items</span>
-            <div className="kpi-card-value">{products.length}</div>
+            <div className="kpi-card-value">{pagination.products.count || products.length}</div>
             <div className="kpi-card-trend" style={{ color: 'var(--text-secondary)' }}>
               <Activity size={12} />
-              <span>{categories.length} item categories</span>
+              <span>{pagination.categories.count || categories.length} item categories</span>
             </div>
           </div>
           <div className="kpi-card-icon" style={{ background: 'rgba(245, 158, 11, 0.08)', color: 'var(--warning)' }}>
@@ -557,7 +586,7 @@ const AdminPanel = () => {
         <div className="kpi-card">
           <div className="kpi-card-content">
             <span className="kpi-card-label">Accounts List</span>
-            <div className="kpi-card-value">{users.length}</div>
+            <div className="kpi-card-value">{pagination.users.count || users.length}</div>
             <div className="kpi-card-trend trend-up">
               <UserCheck size={12} />
               <span>{users.filter(u => u.role === 'STAFF').length} staff personnel</span>
@@ -744,6 +773,7 @@ const AdminPanel = () => {
                   </div>
                 </form>
               ) : (
+                <>
                 <div className="custom-table-container">
                   <table className="custom-table">
                     <thead>
@@ -798,6 +828,8 @@ const AdminPanel = () => {
                     </tbody>
                   </table>
                 </div>
+                <Pagination pagination={pagination.users} onPageChange={fetchUsers} />
+                </>
               )}
             </div>
           )}
@@ -829,6 +861,7 @@ const AdminPanel = () => {
                   </div>
                 </form>
               ) : (
+                <>
                 <div className="custom-table-container">
                   <table className="custom-table">
                     <thead>
@@ -862,6 +895,8 @@ const AdminPanel = () => {
                     </tbody>
                   </table>
                 </div>
+                <Pagination pagination={pagination.categories} onPageChange={fetchCategories} />
+                </>
               )}
             </div>
           )}
@@ -922,6 +957,7 @@ const AdminPanel = () => {
                   </div>
                 </form>
               ) : (
+                <>
                 <div className="custom-table-container">
                   <table className="custom-table">
                     <thead>
@@ -952,6 +988,8 @@ const AdminPanel = () => {
                     </tbody>
                   </table>
                 </div>
+                <Pagination pagination={pagination.products} onPageChange={fetchProducts} />
+                </>
               )}
             </div>
           )}
@@ -1012,6 +1050,7 @@ const AdminPanel = () => {
                     </tbody>
                   </table>
                 </div>
+                <Pagination pagination={pagination.orders} onPageChange={fetchOrders} />
               </div>
 
               {/* Shipments List */}
@@ -1057,6 +1096,7 @@ const AdminPanel = () => {
                     </div>
                   </form>
                 ) : (
+                  <>
                   <div className="custom-table-container">
                     <table className="custom-table">
                       <thead>
@@ -1100,6 +1140,8 @@ const AdminPanel = () => {
                       </tbody>
                     </table>
                   </div>
+                  <Pagination pagination={pagination.shipments} onPageChange={fetchShipments} />
+                  </>
                 )}
               </div>
             </div>
@@ -1141,6 +1183,7 @@ const AdminPanel = () => {
                   </tbody>
                 </table>
               </div>
+              <Pagination pagination={pagination.reviews} onPageChange={fetchReviews} />
             </div>
           )}
 
@@ -1201,6 +1244,7 @@ const AdminPanel = () => {
                   </tbody>
                 </table>
               </div>
+              <Pagination pagination={pagination.payments} onPageChange={(page) => fetchPayments(paymentSearch, page)} />
             </div>
           )}
 

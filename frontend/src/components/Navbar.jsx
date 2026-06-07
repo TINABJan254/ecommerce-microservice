@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useApp } from '../context/AppContext';
 import { ShoppingCart, LogOut, LayoutDashboard, ShoppingBag, Shield, User, Phone, Heart, ChevronDown, Tag } from 'lucide-react';
 import { formatVnd } from '../utils/format';
+import { getListResults } from '../utils/pagination';
 
 const Navbar = ({ currentTab, setTab }) => {
   const { user, cart, logoutUser, setSearchQuery, setSelectedCategory } = useApp();
@@ -18,9 +19,9 @@ const Navbar = ({ currentTab, setTab }) => {
 
   const fetchCategories = async () => {
     try {
-      const response = await fetch('/api/categories/');
+      const response = await fetch('/api/categories/?all=true');
       if (response.status === 200) {
-        const data = await response.json();
+        const data = getListResults(await response.json());
         setCategories(data);
       }
     } catch (e) {

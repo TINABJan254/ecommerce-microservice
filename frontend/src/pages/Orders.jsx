@@ -2,12 +2,15 @@ import React, { useState, useEffect } from 'react';
 import { useApp } from '../context/AppContext';
 import { CreditCard, Truck, RefreshCw, X, AlertCircle, ShoppingBag, Eye } from 'lucide-react';
 import { formatVnd } from '../utils/format';
+import Pagination from '../components/Pagination';
+import { buildPagedUrl, emptyPagination, getListResults, getPaginationMeta } from '../utils/pagination';
 
 const Orders = () => {
   const { token, triggerAlert } = useApp();
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(false);
   const [productMap, setProductMap] = useState({});
+  const [orderPagination, setOrderPagination] = useState(emptyPagination());
 
   // Selected Order details modal (items display)
   const [selectedOrder, setSelectedOrder] = useState(null);
@@ -20,15 +23,15 @@ const Orders = () => {
   const [payingOrderId, setPayingOrderId] = useState(null);
 
   useEffect(() => {
-    fetchOrders();
+    fetchOrders(1);
     fetchProducts();
   }, []);
 
   const fetchProducts = async () => {
     try {
-      const response = await fetch('/api/products/');
+      const response = await fetch('/api/products/?all=true');
       if (response.status === 200) {
-        const data = await response.json();
+        const data = getListResults(await response.json());
         setProductMap(Object.fromEntries(data.map(product => [product.id, product])));
       }
     } catch (e) {
@@ -36,16 +39,17 @@ const Orders = () => {
     }
   };
 
-  const fetchOrders = async () => {
+  const fetchOrders = async (page = orderPagination.page || 1) => {
     if (!token) return;
     setLoading(true);
     try {
-      const response = await fetch('/api/orders/', {
+      const response = await fetch(buildPagedUrl('/api/orders/', page), {
         headers: { 'Authorization': `Bearer ${token}` },
       });
       if (response.status === 200) {
         const data = await response.json();
-        setOrders(data);
+        setOrders(getListResults(data));
+        setOrderPagination(getPaginationMeta(data, page));
       }
     } catch (e) {
       console.error('Failed to fetch orders', e);
@@ -75,7 +79,7 @@ const Orders = () => {
       const data = await response.json();
       if (response.status === 201) {
         triggerAlert('Payment completed successfully!', 'success');
-        fetchOrders(); // Refresh order status (order-service will be patched to PAID by payment-service)
+        fetchOrders(orderPagination.page); // Refresh order status (order-service will be patched to PAID by payment-service)
       } else {
         triggerAlert(data.error || 'Payment failed.', 'error');
       }
@@ -142,7 +146,7 @@ const Orders = () => {
         <h2 style={{ fontSize: '32px', margin: 0 }}>
           Order <span className="text-gradient">History</span>
         </h2>
-        <button className="btn btn-secondary" onClick={fetchOrders} style={{ padding: '8px 12px' }} title="Refresh orders">
+        <button className="btn btn-secondary" onClick={() => fetchOrders(orderPagination.page)} style={{ padding: '8px 12px' }} title="Refresh orders">
           <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
         </button>
       </div>
@@ -158,8 +162,9 @@ const Orders = () => {
           <p style={{ fontSize: '16px' }}>You haven't placed any orders yet.</p>
         </div>
       ) : (
-        <div className="custom-table-container">
-          <table className="custom-table">
+        <>
+          <div className="custom-table-container">
+            <table className="custom-table">
             <thead>
               <tr>
                 <th>Order ID</th>
@@ -228,8 +233,10 @@ const Orders = () => {
                 );
               })}
             </tbody>
-          </table>
-        </div>
+            </table>
+          </div>
+          <Pagination pagination={orderPagination} onPageChange={fetchOrders} />
+        </>
       )}
 
       {/* --- View Items Modal --- */}

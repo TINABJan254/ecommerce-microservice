@@ -7,11 +7,13 @@ from rest_framework.response import Response
 from app.models import Order, OrderItem, OrderStatus
 from app.serializers import OrderSerializer
 from app.permissions import IsAdminUser
+from app.pagination import OptionalPageNumberPagination
 
 logger = logging.getLogger(__name__)
 
 class OrderViewSet(viewsets.ModelViewSet):
     serializer_class = OrderSerializer
+    pagination_class = OptionalPageNumberPagination
 
     def get_permissions(self):
         if self.action in ['update', 'partial_update', 'destroy']:

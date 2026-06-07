@@ -3,6 +3,8 @@ import { useApp } from '../context/AppContext';
 import Stars from '../components/Stars';
 import { RefreshCw, X, MessageSquare, Plus, ShoppingCart, Info, ChevronDown, Clock, ShieldCheck } from 'lucide-react';
 import { formatVnd } from '../utils/format';
+import Pagination from '../components/Pagination';
+import { buildPagedUrl, emptyPagination, getListResults, getPaginationMeta } from '../utils/pagination';
 
 const Shop = () => {
   const { 
@@ -19,6 +21,7 @@ const Shop = () => {
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
   const [reviewStats, setReviewStats] = useState({});
+  const [productPagination, setProductPagination] = useState(emptyPagination(12));
   
   // Search & Filter local states
   const [search, setSearch] = useState('');
@@ -71,15 +74,15 @@ const Shop = () => {
 
   useEffect(() => {
     fetchCategories();
-    fetchProducts({ search: searchQuery, category: selectedCategory });
+    fetchProducts({ search: searchQuery, category: selectedCategory, page: 1 });
   }, [searchQuery, selectedCategory, token]);
 
   const fetchCategories = async () => {
     try {
-      const response = await fetch('/api/categories/');
+      const response = await fetch('/api/categories/?all=true');
       if (response.status === 200) {
         const data = await response.json();
-        setCategories(data);
+        setCategories(getListResults(data));
       }
     } catch (e) {
       console.error('Failed to fetch categories', e);
@@ -89,24 +92,26 @@ const Shop = () => {
   const fetchProducts = async (filters = {}) => {
     setLoading(true);
     try {
-      let url = '/api/products/?';
-      const params = [];
+      const params = {};
       
       const searchVal = filters.search !== undefined ? filters.search : search;
       const catVal = filters.category !== undefined ? filters.category : selectedCategory;
       const minVal = filters.minPrice !== undefined ? filters.minPrice : minPrice;
       const maxVal = filters.maxPrice !== undefined ? filters.maxPrice : maxPrice;
+      const page = filters.page || productPagination.page || 1;
 
-      if (searchVal) params.push(`search=${encodeURIComponent(searchVal)}`);
-      if (catVal) params.push(`category=${encodeURIComponent(catVal)}`);
-      if (minVal) params.push(`min_price=${minVal}`);
-      if (maxVal) params.push(`max_price=${maxVal}`);
+      if (searchVal) params.search = searchVal;
+      if (catVal) params.category = catVal;
+      if (minVal) params.min_price = minVal;
+      if (maxVal) params.max_price = maxVal;
       
-      const response = await fetch(url + params.join('&'));
+      const response = await fetch(buildPagedUrl('/api/products/', page, 12, params));
       if (response.status === 200) {
         const data = await response.json();
-        setProducts(data);
-        fetchReviewStats(data);
+        const productList = getListResults(data);
+        setProducts(productList);
+        setProductPagination(getPaginationMeta(data, page, 12));
+        fetchReviewStats(productList);
       }
     } catch (e) {
       console.error('Failed to fetch products', e);
@@ -122,7 +127,7 @@ const Shop = () => {
     }
 
     try {
-      const response = await fetch('/api/reviews/', {
+      const response = await fetch('/api/reviews/?all=true', {
         headers: { 'Authorization': `Bearer ${token}` },
       });
       if (response.status !== 200) {
@@ -130,7 +135,7 @@ const Shop = () => {
         return;
       }
 
-      const reviewsData = await response.json();
+      const reviewsData = getListResults(await response.json());
       const stats = {};
       productList.forEach(product => {
         const productReviews = reviewsData.filter(review => review.product_id === product.id);
@@ -161,6 +166,7 @@ const Shop = () => {
     setMaxPrice('');
     setSearchQuery('');
     setSelectedCategory('');
+    fetchProducts({ search: '', category: '', minPrice: '', maxPrice: '', page: 1 });
   };
 
   const toggleAccordion = (name) => {
@@ -183,20 +189,20 @@ const Shop = () => {
     setReviewsLoading(true);
     try {
       const headers = token ? { 'Authorization': `Bearer ${token}` } : {};
-      const response = await fetch(`/api/reviews/?product_id=${product.id}`, { headers });
+      const response = await fetch(`/api/reviews/?product_id=${product.id}&all=true`, { headers });
       let productReviews = [];
       if (response.status === 200) {
         const data = await response.json();
-        productReviews = data;
+        productReviews = getListResults(data);
         setReviews(productReviews);
       } else {
         setReviews([]);
       }
 
       if (user?.role === 'CUSTOMER' && token) {
-        const ordersResponse = await fetch('/api/orders/', { headers });
+        const ordersResponse = await fetch('/api/orders/?all=true', { headers });
         if (ordersResponse.status === 200) {
-          const orders = await ordersResponse.json();
+          const orders = getListResults(await ordersResponse.json());
           const eligibleOrders = orders.filter(order =>
             ['PAID', 'COMPLETED'].includes(order.status) &&
             order.items?.some(item => item.product_id === product.id)
@@ -479,13 +485,14 @@ const Shop = () => {
               <p style={{ fontSize: '15px' }}>No catalog products found matching active filters.</p>
             </div>
           ) : (
-            <div className="grid-cols-3">
-              {products.map((product) => (
-                <div 
-                  key={product.id} 
-                  className="product-card-wrapper" 
-                  onClick={() => handleOpenProduct(product)}
-                >
+            <>
+              <div className="grid-cols-3">
+                {products.map((product) => (
+                  <div 
+                    key={product.id} 
+                    className="product-card-wrapper" 
+                    onClick={() => handleOpenProduct(product)}
+                  >
                   {/* Image Display */}
                   <div style={{ 
                     background: '#f9f9f9',
@@ -546,9 +553,14 @@ const Shop = () => {
                       <Plus size={14} />
                     </button>
                   </div>
-                </div>
-              ))}
-            </div>
+                  </div>
+                ))}
+              </div>
+              <Pagination
+                pagination={productPagination}
+                onPageChange={(page) => fetchProducts({ page })}
+              />
+            </>
           )}
 
         </div>
