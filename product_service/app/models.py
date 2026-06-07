@@ -8,14 +8,19 @@ class Category(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     def save(self, *args, **kwargs):
-        if not self.slug:
-            original_slug = slugify(self.name)
-            slug = original_slug
-            num = 1
-            while Category.objects.filter(slug=slug).exists():
-                slug = f"{original_slug}-{num}"
-                num += 1
-            self.slug = slug
+        original_slug = slugify(self.name)
+        slug = original_slug
+        num = 1
+        queryset = Category.objects.filter(slug=slug)
+        if self.pk:
+            queryset = queryset.exclude(pk=self.pk)
+        while queryset.exists():
+            slug = f"{original_slug}-{num}"
+            queryset = Category.objects.filter(slug=slug)
+            if self.pk:
+                queryset = queryset.exclude(pk=self.pk)
+            num += 1
+        self.slug = slug
         super().save(*args, **kwargs)
 
     def __str__(self):

@@ -25,6 +25,8 @@ const AdminPanel = () => {
   // Editing / Form states
   const [showAddForm, setShowAddForm] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [editingUserId, setEditingUserId] = useState(null);
+  const [editingCategoryId, setEditingCategoryId] = useState(null);
 
   // User CRUD states
   const [userUsername, setUserUsername] = useState('');
@@ -52,7 +54,7 @@ const AdminPanel = () => {
   const [shipOrderId, setShipOrderId] = useState('');
   const [shipCarrier, setShipCarrier] = useState('');
   const [shipMethod, setShipMethod] = useState('');
-  const [shipStatus, setShipStatus] = useState('PENDING');
+  const [shipStatus, setShipStatus] = useState('PREPARING');
 
   useEffect(() => {
     // Fetch stats counters on overview mount
@@ -75,6 +77,8 @@ const AdminPanel = () => {
 
   const fetchTabData = () => {
     setShowAddForm(false);
+    setEditingUserId(null);
+    setEditingCategoryId(null);
     switch (activeTab) {
       case 'overview':
         fetchDashboardStats();
@@ -195,36 +199,69 @@ const AdminPanel = () => {
   };
 
   // --- CRUD Submission Handlers ---
+  const resetUserForm = () => {
+    setUserUsername('');
+    setUserEmail('');
+    setUserPhone('');
+    setUserFullName('');
+    setUserAddress('');
+    setUserPassword('');
+    setUserRole('CUSTOMER');
+    setEditingUserId(null);
+  };
+
+  const startEditUser = (user) => {
+    setEditingUserId(user.id);
+    setUserUsername(user.username || '');
+    setUserEmail(user.email || '');
+    setUserPhone(user.phone_number || '');
+    setUserFullName(user.full_name || '');
+    setUserAddress(user.address || '');
+    setUserPassword('');
+    setUserRole(user.role || 'CUSTOMER');
+    setShowAddForm(true);
+  };
+
+  const resetCategoryForm = () => {
+    setCatName('');
+    setCatDesc('');
+    setEditingCategoryId(null);
+  };
+
+  const startEditCategory = (category) => {
+    setEditingCategoryId(category.id);
+    setCatName(category.name || '');
+    setCatDesc(category.description || '');
+    setShowAddForm(true);
+  };
 
   const handleCreateUser = async (e) => {
     e.preventDefault();
     setSubmitting(true);
+    const payload = {
+      username: userUsername,
+      email: userEmail,
+      phone_number: userPhone,
+      full_name: userFullName,
+      address: userAddress,
+      role: userRole
+    };
+    if (userPassword) {
+      payload.password = userPassword;
+    }
     try {
-      const response = await fetch('/api/admin/users/', {
-        method: 'POST',
+      const response = await fetch(editingUserId ? `/api/admin/users/${editingUserId}/` : '/api/admin/users/', {
+        method: editingUserId ? 'PATCH' : 'POST',
         headers: {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`
         },
-        body: JSON.stringify({
-          username: userUsername,
-          email: userEmail,
-          phone_number: userPhone,
-          full_name: userFullName,
-          address: userAddress,
-          password: userPassword,
-          role: userRole
-        })
+        body: JSON.stringify(payload)
       });
       const data = await response.json();
-      if (response.status === 201) {
-        triggerAlert('User created successfully!', 'success');
-        setUserUsername('');
-        setUserEmail('');
-        setUserPhone('');
-        setUserFullName('');
-        setUserAddress('');
-        setUserPassword('');
+      if (response.status === 201 || response.status === 200) {
+        triggerAlert(editingUserId ? 'User updated successfully!' : 'User created successfully!', 'success');
+        resetUserForm();
         setShowAddForm(false);
         fetchUsers();
       } else {
@@ -255,8 +292,8 @@ const AdminPanel = () => {
     e.preventDefault();
     setSubmitting(true);
     try {
-      const response = await fetch('/api/categories/', {
-        method: 'POST',
+      const response = await fetch(editingCategoryId ? `/api/categories/${editingCategoryId}/` : '/api/categories/', {
+        method: editingCategoryId ? 'PATCH' : 'POST',
         headers: {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`
@@ -264,10 +301,9 @@ const AdminPanel = () => {
         body: JSON.stringify({ name: catName, description: catDesc })
       });
       const data = await response.json();
-      if (response.status === 201) {
-        triggerAlert('Category created!', 'success');
-        setCatName('');
-        setCatDesc('');
+      if (response.status === 201 || response.status === 200) {
+        triggerAlert(editingCategoryId ? 'Category updated!' : 'Category created!', 'success');
+        resetCategoryForm();
         setShowAddForm(false);
         fetchCategories();
       } else {
@@ -399,6 +435,7 @@ const AdminPanel = () => {
         setShipOrderId('');
         setShipCarrier('');
         setShipMethod('');
+        setShipStatus('PREPARING');
         setShowAddForm(false);
         fetchOrders();
         fetchShipments();
@@ -423,10 +460,18 @@ const AdminPanel = () => {
       });
       if (response.status === 200) {
         triggerAlert(`Shipment status updated to ${newStatus}`, 'success');
-        fetchOrders(); // Status gets synced down to order PAID -> SHIPPED automatically
+        fetchOrders();
         fetchShipments();
       }
     } catch (e) { triggerAlert('Error.', 'error'); }
+  };
+
+  const handlePrepareDispatch = (order) => {
+    setShipOrderId(String(order.id));
+    setShipCarrier('');
+    setShipMethod('');
+    setShipStatus('PREPARING');
+    setShowAddForm(true);
   };
 
   const handlePaymentSearchSubmit = (e) => {
@@ -645,14 +690,14 @@ const AdminPanel = () => {
             <div>
               <div className="flex-between" style={{ marginBottom: '20px' }}>
                 <h3 style={{ fontSize: '20px', fontWeight: 700, margin: 0 }}>User management</h3>
-                <button className="btn btn-primary" onClick={() => setShowAddForm(!showAddForm)}>
+                <button className="btn btn-primary" onClick={() => { resetUserForm(); setShowAddForm(!showAddForm); }}>
                   {showAddForm ? 'View Accounts' : 'Register New User'}
                 </button>
               </div>
 
               {showAddForm ? (
                 <form onSubmit={handleCreateUser} className="glass-card" style={{ padding: '28px', maxWidth: '560px', margin: '0 auto', background: '#fafafa' }}>
-                  <h4 style={{ marginBottom: '20px', fontWeight: 700 }}>Register Account Details</h4>
+                  <h4 style={{ marginBottom: '20px', fontWeight: 700 }}>{editingUserId ? 'Update Account Details' : 'Register Account Details'}</h4>
                   <div className="grid-cols-2">
                     <div className="form-group">
                       <label className="form-label">Username *</label>
@@ -679,8 +724,8 @@ const AdminPanel = () => {
                   </div>
                   <div className="grid-cols-2">
                     <div className="form-group">
-                      <label className="form-label">Password *</label>
-                      <input type="password" className="form-control" value={userPassword} onChange={e=>setUserPassword(e.target.value)} required />
+                      <label className="form-label">{editingUserId ? 'New Password' : 'Password *'}</label>
+                      <input type="password" className="form-control" value={userPassword} onChange={e=>setUserPassword(e.target.value)} required={!editingUserId} placeholder={editingUserId ? 'Leave blank to keep current password' : ''} />
                     </div>
                     <div className="form-group">
                       <label className="form-label">Assign Role *</label>
@@ -692,9 +737,9 @@ const AdminPanel = () => {
                     </div>
                   </div>
                   <div style={{ display: 'flex', gap: '12px', justifyContent: 'flex-end', marginTop: '16px' }}>
-                    <button type="button" className="btn btn-secondary" onClick={() => setShowAddForm(false)}>Cancel</button>
+                    <button type="button" className="btn btn-secondary" onClick={() => { resetUserForm(); setShowAddForm(false); }}>Cancel</button>
                     <button type="submit" className="btn btn-primary" disabled={submitting}>
-                      {submitting ? 'Registering...' : 'Create Account'}
+                      {submitting ? 'Saving...' : editingUserId ? 'Update Account' : 'Create Account'}
                     </button>
                   </div>
                 </form>
@@ -728,15 +773,25 @@ const AdminPanel = () => {
                           </td>
                           <td>{u.email}</td>
                           <td>
-                            <button 
-                              className="btn btn-secondary" 
-                              onClick={() => handleDeleteUser(u.id)} 
-                              style={{ padding: '6px' }}
-                              disabled={u.id === loggedInUser?.id}
-                              title="Delete Account"
-                            >
-                              <Trash2 size={14} style={{ color: u.id === loggedInUser?.id ? 'var(--text-muted)' : 'var(--error)' }} />
-                            </button>
+                            <div style={{ display: 'flex', gap: '8px' }}>
+                              <button
+                                className="btn btn-secondary"
+                                onClick={() => startEditUser(u)}
+                                style={{ padding: '6px' }}
+                                title="Edit Account"
+                              >
+                                <Edit size={14} />
+                              </button>
+                              <button 
+                                className="btn btn-secondary" 
+                                onClick={() => handleDeleteUser(u.id)} 
+                                style={{ padding: '6px' }}
+                                disabled={u.id === loggedInUser?.id}
+                                title="Delete Account"
+                              >
+                                <Trash2 size={14} style={{ color: u.id === loggedInUser?.id ? 'var(--text-muted)' : 'var(--error)' }} />
+                              </button>
+                            </div>
                           </td>
                         </tr>
                       ))}
@@ -752,14 +807,14 @@ const AdminPanel = () => {
             <div>
               <div className="flex-between" style={{ marginBottom: '20px' }}>
                 <h3 style={{ fontSize: '20px', fontWeight: 700, margin: 0 }}>Categories management</h3>
-                <button className="btn btn-primary" onClick={() => setShowAddForm(!showAddForm)}>
+                <button className="btn btn-primary" onClick={() => { resetCategoryForm(); setShowAddForm(!showAddForm); }}>
                   {showAddForm ? 'View List' : 'Create Category'}
                 </button>
               </div>
 
               {showAddForm ? (
                 <form onSubmit={handleCreateCategory} className="glass-card" style={{ padding: '28px', maxWidth: '480px', margin: '0 auto', background: '#fafafa' }}>
-                  <h4 style={{ marginBottom: '20px', fontWeight: 700 }}>Create Product Category</h4>
+                  <h4 style={{ marginBottom: '20px', fontWeight: 700 }}>{editingCategoryId ? 'Update Product Category' : 'Create Product Category'}</h4>
                   <div className="form-group">
                     <label className="form-label">Category Name *</label>
                     <input type="text" className="form-control" placeholder="E.g. Electronics" value={catName} onChange={e=>setCatName(e.target.value)} required />
@@ -769,8 +824,8 @@ const AdminPanel = () => {
                     <textarea className="form-control" rows="2" placeholder="Summary of catalog components..." value={catDesc} onChange={e=>setCatDesc(e.target.value)} />
                   </div>
                   <div style={{ display: 'flex', gap: '12px', justifyContent: 'flex-end' }}>
-                    <button type="button" className="btn btn-secondary" onClick={() => setShowAddForm(false)}>Cancel</button>
-                    <button type="submit" className="btn btn-primary" disabled={submitting}>Submit</button>
+                    <button type="button" className="btn btn-secondary" onClick={() => { resetCategoryForm(); setShowAddForm(false); }}>Cancel</button>
+                    <button type="submit" className="btn btn-primary" disabled={submitting}>{editingCategoryId ? 'Update' : 'Submit'}</button>
                   </div>
                 </form>
               ) : (
@@ -793,9 +848,14 @@ const AdminPanel = () => {
                           <td><code>/{c.slug}</code></td>
                           <td style={{ color: 'var(--text-secondary)' }}>{c.description || '—'}</td>
                           <td>
-                            <button className="btn btn-secondary" onClick={() => handleDeleteCategory(c.id)} style={{ padding: '6px' }} title="Delete Category">
-                              <Trash2 size={14} style={{ color: 'var(--error)' }} />
-                            </button>
+                            <div style={{ display: 'flex', gap: '8px' }}>
+                              <button className="btn btn-secondary" onClick={() => startEditCategory(c)} style={{ padding: '6px' }} title="Edit Category">
+                                <Edit size={14} />
+                              </button>
+                              <button className="btn btn-secondary" onClick={() => handleDeleteCategory(c.id)} style={{ padding: '6px' }} title="Delete Category">
+                                <Trash2 size={14} style={{ color: 'var(--error)' }} />
+                              </button>
+                            </div>
                           </td>
                         </tr>
                       ))}
@@ -923,7 +983,7 @@ const AdminPanel = () => {
                           <td>
                             {o.status === 'PENDING' && <span className="badge badge-pending">Pending</span>}
                             {o.status === 'PAID' && <span className="badge badge-paid">Paid</span>}
-                            {o.status === 'SHIPPED' && <span className="badge badge-shipped">Shipped</span>}
+                            {o.status === 'COMPLETED' && <span className="badge badge-completed">Completed</span>}
                             {o.status === 'CANCELED' && <span className="badge badge-canceled">Canceled</span>}
                           </td>
                           <td>
@@ -935,9 +995,17 @@ const AdminPanel = () => {
                             >
                               <option value="PENDING">Pending</option>
                               <option value="PAID">Paid</option>
-                              <option value="SHIPPED">Shipped</option>
+                              <option value="COMPLETED">Completed</option>
                               <option value="CANCELED">Canceled</option>
                             </select>
+                            <button
+                              className="btn btn-primary"
+                              onClick={() => handlePrepareDispatch(o)}
+                              disabled={o.status === 'COMPLETED'}
+                              style={{ padding: '6px 12px', fontSize: '13px', marginLeft: '8px' }}
+                            >
+                              Dispatch Shipment
+                            </button>
                           </td>
                         </tr>
                       ))}
@@ -950,9 +1018,11 @@ const AdminPanel = () => {
               <div>
                 <div className="flex-between" style={{ marginBottom: '16px' }}>
                   <h3 style={{ fontSize: '18px', fontWeight: 700, margin: 0 }}>Shipping Log Dispatch</h3>
-                  <button className="btn btn-primary" onClick={() => setShowAddForm(!showAddForm)} style={{ padding: '6px 12px', fontSize: '13px' }}>
-                    {showAddForm ? 'View Shipments' : 'Dispatch Shipment'}
-                  </button>
+                  {showAddForm && (
+                    <button className="btn btn-primary" onClick={() => setShowAddForm(false)} style={{ padding: '6px 12px', fontSize: '13px' }}>
+                      View Shipments
+                    </button>
+                  )}
                 </div>
 
                 {showAddForm ? (
@@ -975,8 +1045,8 @@ const AdminPanel = () => {
                     <div className="form-group" style={{ marginBottom: '20px' }}>
                       <label className="form-label">Initial Shipment Status</label>
                       <select className="form-control" value={shipStatus} onChange={e=>setShipStatus(e.target.value)} style={{ padding: '11px 16px' }}>
-                        <option value="PENDING">Preparing</option>
-                        <option value="SHIPPED">Shipped</option>
+                        <option value="PREPARING">Preparing</option>
+                        <option value="SHIPPING">Shipping</option>
                         <option value="DELIVERED">Delivered</option>
                         <option value="FAILED">Failed</option>
                       </select>
@@ -1007,8 +1077,8 @@ const AdminPanel = () => {
                             <td>{s.carrier}</td>
                             <td>{s.shipping_method}</td>
                             <td>
-                              {s.status === 'PENDING' && <span className="badge badge-pending">Preparing</span>}
-                              {s.status === 'SHIPPED' && <span className="badge badge-shipped">Shipped</span>}
+                              {s.status === 'PREPARING' && <span className="badge badge-pending">Preparing</span>}
+                              {s.status === 'SHIPPING' && <span className="badge badge-shipped">Shipping</span>}
                               {s.status === 'DELIVERED' && <span className="badge badge-completed">Delivered</span>}
                               {s.status === 'FAILED' && <span className="badge badge-canceled">Failed</span>}
                             </td>
@@ -1019,8 +1089,8 @@ const AdminPanel = () => {
                                 onChange={(e) => handleUpdateShipmentStatus(s.id, e.target.value)}
                                 style={{ padding: '6px 12px', fontSize: '13px', width: '130px' }}
                               >
-                                <option value="PENDING">Preparing</option>
-                                <option value="SHIPPED">Shipped</option>
+                                <option value="PREPARING">Preparing</option>
+                                <option value="SHIPPING">Shipping</option>
                                 <option value="DELIVERED">Delivered</option>
                                 <option value="FAILED">Failed</option>
                               </select>

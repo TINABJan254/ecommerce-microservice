@@ -1,8 +1,8 @@
 from django.db import models
 
 class ShipmentStatus(models.TextChoices):
-    PENDING = 'PENDING', 'Pending'
-    SHIPPED = 'SHIPPED', 'Shipped'
+    PREPARING = 'PREPARING', 'Preparing'
+    SHIPPING = 'SHIPPING', 'Shipping'
     DELIVERED = 'DELIVERED', 'Delivered'
     FAILED = 'FAILED', 'Failed'
 
@@ -11,7 +11,7 @@ class Shipment(models.Model):
     status = models.CharField(
         max_length=20,
         choices=ShipmentStatus.choices,
-        default=ShipmentStatus.PENDING
+        default=ShipmentStatus.PREPARING
     )
     carrier = models.CharField(max_length=100)
     shipping_method = models.CharField(max_length=100)

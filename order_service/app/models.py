@@ -3,7 +3,7 @@ from django.db import models
 class OrderStatus(models.TextChoices):
     PENDING = 'PENDING', 'Pending'
     PAID = 'PAID', 'Paid'
-    SHIPPED = 'SHIPPED', 'Shipped'
+    COMPLETED = 'COMPLETED', 'Completed'
     CANCELED = 'CANCELED', 'Canceled'
 
 class Order(models.Model):

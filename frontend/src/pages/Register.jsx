@@ -10,7 +10,6 @@ const Register = ({ setTab }) => {
   const [fullName, setFullName] = useState('');
   const [address, setAddress] = useState('');
   const [password, setPassword] = useState('');
-  const [role, setRole] = useState('CUSTOMER');
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e) => {
@@ -31,8 +30,7 @@ const Register = ({ setTab }) => {
           phone_number: phoneNumber,
           full_name: fullName,
           address,
-          password,
-          role
+          password
         }),
       });
 
@@ -141,7 +139,7 @@ const Register = ({ setTab }) => {
             />
           </div>
 
-          <div className="grid-cols-2">
+          <div>
             <div className="form-group" style={{ marginBottom: '28px' }}>
               <label className="form-label">Password</label>
               <input 
@@ -153,21 +151,6 @@ const Register = ({ setTab }) => {
                 disabled={loading}
                 required
               />
-            </div>
-
-            <div className="form-group" style={{ marginBottom: '28px' }}>
-              <label className="form-label">Role</label>
-              <select 
-                className="form-control"
-                value={role}
-                onChange={(e) => setRole(e.target.value)}
-                disabled={loading}
-                style={{ padding: '11px 16px' }}
-              >
-                <option value="CUSTOMER">Customer</option>
-                <option value="STAFF">Staff</option>
-                <option value="ADMIN">Admin</option>
-              </select>
             </div>
           </div>
 

@@ -112,8 +112,8 @@ const Orders = () => {
         return <span className="badge badge-pending">Pending</span>;
       case 'PAID':
         return <span className="badge badge-paid">Paid</span>;
-      case 'SHIPPED':
-        return <span className="badge badge-shipped">Shipped</span>;
+      case 'COMPLETED':
+        return <span className="badge badge-completed">Completed</span>;
       case 'CANCELED':
         return <span className="badge badge-canceled">Canceled</span>;
       default:
@@ -123,10 +123,10 @@ const Orders = () => {
 
   const getShipmentBadge = (status) => {
     switch (status) {
-      case 'PENDING':
+      case 'PREPARING':
         return <span className="badge badge-pending">Preparing Shipment</span>;
-      case 'SHIPPED':
-        return <span className="badge badge-shipped">In Transit (Shipped)</span>;
+      case 'SHIPPING':
+        return <span className="badge badge-shipped">Shipping</span>;
       case 'DELIVERED':
         return <span className="badge badge-completed">Delivered</span>;
       case 'FAILED':
@@ -211,7 +211,7 @@ const Orders = () => {
                         )}
 
                         {/* Track Shipping Button */}
-                        {['PAID', 'SHIPPED'].includes(order.status) && (
+                        {['PAID', 'COMPLETED'].includes(order.status) && (
                           <button 
                             className="btn btn-secondary" 
                             onClick={() => handleTrackShipment(order.id)}

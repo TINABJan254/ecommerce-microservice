@@ -17,7 +17,7 @@ class ShippingServiceTests(APITestCase):
         # Create a shipment in db
         self.shipment1 = Shipment.objects.create(
             order_id=310,
-            status=ShipmentStatus.PENDING,
+            status=ShipmentStatus.PREPARING,
             carrier='FedEx',
             shipping_method='Standard'
         )
@@ -43,12 +43,12 @@ class ShippingServiceTests(APITestCase):
             'order_id': 550,
             'carrier': 'DHL',
             'shipping_method': 'Express',
-            'status': ShipmentStatus.PENDING
+            'status': ShipmentStatus.PREPARING
         }
         response = self.client.post(self.shipment_list_url, data, **self.admin_headers)
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         self.assertEqual(response.data['order_id'], 550)
-        self.assertEqual(response.data['status'], ShipmentStatus.PENDING)
+        self.assertEqual(response.data['status'], ShipmentStatus.PREPARING)
 
     def test_customer_cannot_create_shipment(self):
         data = {'order_id': 550, 'carrier': 'DHL', 'shipping_method': 'Express'}
@@ -56,18 +56,18 @@ class ShippingServiceTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
     @patch('app.views.requests.patch')
-    def test_admin_update_status_to_shipped_triggers_sync(self, mock_patch):
+    def test_admin_update_status_to_delivered_triggers_order_completed_sync(self, mock_patch):
         class MockPatchResponse:
             status_code = 200
         mock_patch.return_value = MockPatchResponse()
 
         response = self.client.patch(
             self.shipment1_detail_url,
-            {'status': ShipmentStatus.SHIPPED},
+            {'status': ShipmentStatus.DELIVERED},
             **self.admin_headers
         )
         self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertEqual(response.data['status'], ShipmentStatus.SHIPPED)
+        self.assertEqual(response.data['status'], ShipmentStatus.DELIVERED)
         
         self.assertTrue(mock_patch.called)
         call_args = mock_patch.call_args

@@ -33,6 +33,8 @@ const Shop = () => {
 
   // Write Review State
   const [showReviewForm, setShowReviewForm] = useState(false);
+  const [canReviewSelectedProduct, setCanReviewSelectedProduct] = useState(false);
+  const [eligibleReviewOrders, setEligibleReviewOrders] = useState([]);
   const [reviewOrderId, setReviewOrderId] = useState('');
   const [reviewRating, setReviewRating] = useState(5);
   const [reviewContent, setReviewContent] = useState('');
@@ -170,6 +172,8 @@ const Shop = () => {
     setSelectedProduct(product);
     setBuyQty(1);
     setShowReviewForm(false);
+    setCanReviewSelectedProduct(false);
+    setEligibleReviewOrders([]);
     setReviewOrderId('');
     setReviewRating(5);
     setReviewContent('');
@@ -180,14 +184,33 @@ const Shop = () => {
     try {
       const headers = token ? { 'Authorization': `Bearer ${token}` } : {};
       const response = await fetch(`/api/reviews/?product_id=${product.id}`, { headers });
+      let productReviews = [];
       if (response.status === 200) {
         const data = await response.json();
-        setReviews(data);
+        productReviews = data;
+        setReviews(productReviews);
       } else {
         setReviews([]);
       }
+
+      if (user?.role === 'CUSTOMER' && token) {
+        const ordersResponse = await fetch('/api/orders/', { headers });
+        if (ordersResponse.status === 200) {
+          const orders = await ordersResponse.json();
+          const eligibleOrders = orders.filter(order =>
+            ['PAID', 'COMPLETED'].includes(order.status) &&
+            order.items?.some(item => item.product_id === product.id)
+          );
+          const hasReviewed = productReviews.some(review => review.user_id === user.id);
+          setEligibleReviewOrders(eligibleOrders);
+          setCanReviewSelectedProduct(eligibleOrders.length > 0 && !hasReviewed);
+          setReviewOrderId(eligibleOrders[0]?.id ? String(eligibleOrders[0].id) : '');
+        }
+      }
     } catch (e) {
       setReviews([]);
+      setCanReviewSelectedProduct(false);
+      setEligibleReviewOrders([]);
     } finally {
       setReviewsLoading(false);
     }
@@ -779,7 +802,7 @@ const Shop = () => {
                   Customer Reviews
                 </h3>
 
-                {user && user.role === 'CUSTOMER' && !showReviewForm && (
+                {user && user.role === 'CUSTOMER' && canReviewSelectedProduct && !showReviewForm && (
                   <button 
                     className="btn btn-secondary" 
                     onClick={() => setShowReviewForm(true)}
@@ -798,14 +821,17 @@ const Shop = () => {
                   <div className="grid-cols-2">
                     <div className="form-group">
                       <label className="form-label">Order ID (Required for Verified Purchase badge)</label>
-                      <input 
-                        type="number" 
+                      <select
                         className="form-control" 
-                        placeholder="E.g. 5" 
                         value={reviewOrderId}
                         onChange={(e) => setReviewOrderId(e.target.value)}
                         required
-                      />
+                        style={{ padding: '11px 16px' }}
+                      >
+                        {eligibleReviewOrders.map(order => (
+                          <option key={order.id} value={order.id}>Order #{order.id}</option>
+                        ))}
+                      </select>
                       <small style={{ color: 'var(--text-muted)', display: 'block', marginTop: '6px' }}>
                         * The review service will authenticate that this order was paid and contains this product.
                       </small>

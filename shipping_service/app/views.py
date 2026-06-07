@@ -29,9 +29,9 @@ def generate_system_admin_jwt() -> str:
     }
     return jwt.encode(payload, settings.JWT_SETTINGS['SECRET_KEY'], algorithm='HS256')
 
-def notify_order_shipped(order_id: int) -> bool:
+def notify_order_status(order_id: int, order_status: str) -> bool:
     """
-    Call order-service to update the order status to SHIPPED.
+    Call order-service to update the order status.
     """
     token = generate_system_admin_jwt()
     headers = {
@@ -39,13 +39,13 @@ def notify_order_shipped(order_id: int) -> bool:
     }
     url = f"{settings.ORDER_SERVICE_URL}{order_id}/"
     payload = {
-        'status': 'SHIPPED'
+        'status': order_status
     }
     
     try:
         response = requests.patch(url, json=payload, headers=headers, timeout=2.0)
         if response.status_code == 200:
-            logger.info(f"Successfully notified order-service that order {order_id} is SHIPPED.")
+            logger.info(f"Successfully notified order-service that order {order_id} is {order_status}.")
             return True
         else:
             logger.warning(
@@ -85,13 +85,13 @@ class ShipmentViewSet(viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         shipment = serializer.save()
-        if shipment.status == ShipmentStatus.SHIPPED:
-            notify_order_shipped(shipment.order_id)
+        if shipment.status == ShipmentStatus.DELIVERED:
+            notify_order_status(shipment.order_id, 'COMPLETED')
 
     def perform_update(self, serializer):
         shipment = serializer.save()
-        if shipment.status == ShipmentStatus.SHIPPED:
-            notify_order_shipped(shipment.order_id)
+        if shipment.status == ShipmentStatus.DELIVERED:
+            notify_order_status(shipment.order_id, 'COMPLETED')
 
     @action(detail=False, methods=['get'], url_path='order/(?P<order_id>[^/.]+)')
     def get_by_order_id(self, request, order_id=None):
