@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { AppProvider, useApp } from './context/AppContext';
 import Navbar from './components/Navbar';
 import Alert from './components/Alert';
+import ChatBot from './components/ChatBot';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import Shop from './pages/Shop';
@@ -158,6 +159,9 @@ const AppContent = () => {
 
       {/* Global alert toast notification overlay */}
       <Alert />
+
+      {/* Chatbot widget – available on all pages */}
+      <ChatBot />
     </div>
   );
 };

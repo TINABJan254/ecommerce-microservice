@@ -91,12 +91,14 @@ class GatewayView(View):
             headers['X-User-Username'] = str(user_payload.get('username', ''))
 
         try:
+            # AI service needs longer timeout for LLM inference
+            req_timeout = 60.0 if path.startswith('api/ai/') else 5.0
             response = requests.request(
                 method=method,
                 url=destination_url,
                 headers=headers,
                 data=request.body,
-                timeout=5.0
+                timeout=req_timeout
             )
         except requests.RequestException as e:
             logger.error(f"Failed to connect to downstream service {destination_url}: {str(e)}")
@@ -155,6 +157,8 @@ class GatewayView(View):
             return settings.SHIPPING_SERVICE_URL
         elif path.startswith('api/reviews/'):
             return settings.COMMENT_RATE_SERVICE_URL
+        elif path.startswith('api/ai/'):
+            return settings.AI_SERVICE_URL
         return None
 
     def is_public_path(self, method, path):
@@ -168,6 +172,10 @@ class GatewayView(View):
         if method == 'GET':
             if clean_path.startswith('api/products') or clean_path.startswith('api/categories'):
                 return True
+
+        # AI health check is public
+        if method == 'GET' and clean_path == 'api/ai/health':
+            return True
                 
         return False
 
@@ -201,6 +209,9 @@ class GatewayView(View):
             # Catalog categories GET only
             if clean_path.startswith('api/categories') and method == 'GET':
                 return True
+            # AI chat access
+            if clean_path.startswith('api/ai/'):
+                return method in ['GET', 'POST']
             return False
             
         if role == 'CUSTOMER':
@@ -217,6 +228,9 @@ class GatewayView(View):
             if clean_path.startswith('api/shipments'):
                 return method == 'GET' and 'api/shipments/order' in clean_path
             if clean_path.startswith('api/reviews'):
+                return method in ['GET', 'POST']
+            # AI chat access
+            if clean_path.startswith('api/ai/'):
                 return method in ['GET', 'POST']
             return False
             

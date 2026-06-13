@@ -142,6 +142,7 @@ ORDER_SERVICE_URL = os.getenv('ORDER_SERVICE_URL', 'http://localhost:8004/')
 PAYMENT_SERVICE_URL = os.getenv('PAYMENT_SERVICE_URL', 'http://localhost:8005/')
 SHIPPING_SERVICE_URL = os.getenv('SHIPPING_SERVICE_URL', 'http://localhost:8006/')
 COMMENT_RATE_SERVICE_URL = os.getenv('COMMENT_RATE_SERVICE_URL', 'http://localhost:8007/')
+AI_SERVICE_URL = os.getenv('AI_SERVICE_URL', 'http://localhost:8008/')
 
 # The shared secret key used for JWT verification
 SHARED_JWT_SECRET = 'django-insecure-^-d)@*(80&hy3*t6v3*d6th^@m$b)(5q4!r3o^))$2)r-a0(wb'
