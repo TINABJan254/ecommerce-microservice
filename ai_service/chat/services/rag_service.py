@@ -150,15 +150,22 @@ class RAGService:
         search_keywords = ["tìm", "search", "có không", "bán", "giá", "mua", "kiếm", "dưới", "trên", "rẻ", "đắt"]
         category_keywords = ["danh mục", "loại", "category", "xem tất cả", "có gì"]
 
-        intent_type = "general"
-        if any(kw in message_lower for kw in recommendation_keywords):
+        has_recommendation = any(kw in message_lower for kw in recommendation_keywords)
+        has_search = any(kw in message_lower for kw in search_keywords)
+        has_category_browse = any(kw in message_lower for kw in category_keywords)
+
+        # Priority: if category is detected, prefer category-aware search/recommendation
+        if detected_category and has_recommendation:
+            # "gợi ý sản phẩm sách" → search within category, not blind recommendation
+            intent_type = "category_recommendation"
+        elif has_search or detected_category:
+            intent_type = "product_search"
+        elif has_recommendation:
             intent_type = "recommendation"
-        elif any(kw in message_lower for kw in search_keywords):
-            intent_type = "product_search"
-        elif any(kw in message_lower for kw in category_keywords):
+        elif has_category_browse:
             intent_type = "category_browse"
-        elif detected_category:
-            intent_type = "product_search"
+        else:
+            intent_type = "general"
 
         # Extract price range if mentioned
         price_range = self._extract_price_range(message_lower)
@@ -211,8 +218,16 @@ class RAGService:
             # Always get user behavior for personalization
             context["user_behavior"] = self.neo4j_service.get_user_behavior_summary(user_id)
 
-            if intent["type"] == "recommendation":
-                # Get personalized recommendations
+            if intent["type"] == "category_recommendation":
+                # "gợi ý sản phẩm sách" → popular products in that category
+                category = intent["category"]
+                products = self.neo4j_service.get_popular_products_by_category(category, limit=10)
+                if not products:
+                    products = self.neo4j_service.search_products(message, limit=10)
+                context["products"] = products
+
+            elif intent["type"] == "recommendation":
+                # General recommendation (no category specified)
                 products = self.neo4j_service.get_product_recommendations(user_id, limit=10)
                 if not products:
                     products = self.neo4j_service.get_trending_products(limit=10)
@@ -220,13 +235,11 @@ class RAGService:
 
             elif intent["type"] == "product_search":
                 if intent["category"]:
-                    # Search within category
                     products = self.neo4j_service.get_popular_products_by_category(
                         intent["category"], limit=10
                     )
                     context["products"] = products
                 else:
-                    # General search
                     products = self.neo4j_service.search_products(message, limit=10)
                     context["products"] = products
 
@@ -297,7 +310,7 @@ class RAGService:
         # Build final prompt
         context_text = "\n\n".join(parts) if parts else "Không có dữ liệu ngữ cảnh."
 
-        if intent["type"] == "product_search":
+        if intent["type"] in ("product_search", "category_recommendation"):
             prompt = PRODUCT_SEARCH_PROMPT_TEMPLATE.format(
                 context=context_text,
                 user_query=message,

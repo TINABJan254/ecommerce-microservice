@@ -135,11 +135,12 @@ class Neo4jService:
         Popularity = 3 × purchases + 1 × views.
         """
         cypher = """
-        MATCH (p:Product)-[:BELONGS_TO]->(c:Category {name: $category})
+        MATCH (p:Product)-[:BELONGS_TO]->(c:Category)
+        WHERE toLower(c.name) = toLower($category)
         OPTIONAL MATCH (p)<-[pur:PURCHASED]-()
         OPTIONAL MATCH (p)<-[viw:VIEWED]-()
         OPTIONAL MATCH (p)-[:HAS_BRAND]->(b:Brand)
-        WITH p, b,
+        WITH p, b, c,
              count(DISTINCT pur) AS purchases,
              count(DISTINCT viw) AS views
         RETURN p.product_id  AS product_id,
@@ -147,7 +148,7 @@ class Neo4jService:
                p.price       AS price,
                p.description AS description,
                b.name        AS brand,
-               $category     AS category,
+               c.name        AS category,
                purchases,
                views,
                (3 * purchases + views) AS popularity
