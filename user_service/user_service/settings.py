@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/6.0/ref/settings/
 """
 
 from pathlib import Path
+import os
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -76,8 +77,15 @@ WSGI_APPLICATION = 'user_service.wsgi.application'
 
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        'ENGINE': 'django.db.backends.mysql',
+        'NAME': os.getenv('DB_NAME', 'user_db'),
+        'USER': os.getenv('DB_USER', 'ecommerce'),
+        'PASSWORD': os.getenv('DB_PASSWORD', 'ecommerce_pass_123'),
+        'HOST': os.getenv('DB_HOST', 'localhost'),
+        'PORT': os.getenv('DB_PORT', '3306'),
+        'OPTIONS': {
+            'charset': 'utf8mb4',
+        },
     }
 }
 
@@ -130,7 +138,6 @@ REST_FRAMEWORK = {
     ),
 }
 
-import os
 JWT_SETTINGS = {
     'SECRET_KEY': os.getenv('JWT_SECRET_KEY', SECRET_KEY),
     'ACCESS_TOKEN_LIFETIME_MINUTES': int(os.getenv('JWT_ACCESS_LIFETIME_MINUTES', 15)),

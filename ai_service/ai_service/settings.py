@@ -78,8 +78,15 @@ WSGI_APPLICATION = 'ai_service.wsgi.application'
 
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        'ENGINE': 'django.db.backends.mysql',
+        'NAME': os.getenv('DB_NAME', 'ai_db'),
+        'USER': os.getenv('DB_USER', 'ecommerce'),
+        'PASSWORD': os.getenv('DB_PASSWORD', 'ecommerce_pass_123'),
+        'HOST': os.getenv('DB_HOST', 'localhost'),
+        'PORT': os.getenv('DB_PORT', '3306'),
+        'OPTIONS': {
+            'charset': 'utf8mb4',
+        },
     }
 }
 
@@ -147,7 +154,7 @@ NEO4J_PASSWORD = os.getenv('NEO4J_PASSWORD', 'ecommerce123')
 
 # Ollama LLM Configuration
 OLLAMA_BASE_URL = os.getenv('OLLAMA_BASE_URL', 'http://localhost:11434')
-OLLAMA_MODEL = os.getenv('OLLAMA_MODEL', 'gemma3:1b')
+OLLAMA_MODEL = os.getenv('OLLAMA_MODEL', 'qwen2.5:3b')
 
 # Internal Service URLs
 PRODUCT_SERVICE_URL = os.getenv('PRODUCT_SERVICE_URL', 'http://localhost:8001')

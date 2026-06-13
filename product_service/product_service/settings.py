@@ -77,8 +77,15 @@ WSGI_APPLICATION = 'product_service.wsgi.application'
 
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': Path('/app/data/db.sqlite3') if os.getenv('DOCKER_ENV') else BASE_DIR / 'db.sqlite3',
+        'ENGINE': 'django.db.backends.mysql',
+        'NAME': os.getenv('DB_NAME', 'product_db'),
+        'USER': os.getenv('DB_USER', 'ecommerce'),
+        'PASSWORD': os.getenv('DB_PASSWORD', 'ecommerce_pass_123'),
+        'HOST': os.getenv('DB_HOST', 'localhost'),
+        'PORT': os.getenv('DB_PORT', '3306'),
+        'OPTIONS': {
+            'charset': 'utf8mb4',
+        },
     }
 }
 
@@ -129,7 +136,6 @@ REST_FRAMEWORK = {
     ),
 }
 
-import os
 # The shared secret key used by user-service for JWT verification
 SHARED_JWT_SECRET = 'django-insecure-^-d)@*(80&hy3*t6v3*d6th^@m$b)(5q4!r3o^))$2)r-a0(wb'
 

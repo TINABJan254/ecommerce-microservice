@@ -1,10 +1,36 @@
 services:
+  mysql:
+    image: mysql:8.0
+    container_name: mysql
+    environment:
+      - MYSQL_ROOT_PASSWORD=ecommerce_root_123
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./mysql-init:/docker-entrypoint-initdb.d
+    networks:
+      - ecommerce-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uecommerce", "-pecommerce_pass_123"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
   user-service:
     build:
       context: ./user_service
     container_name: user-service
     environment:
       - CART_SERVICE_URL=http://cart-service:8000/api/carts/
+      - DB_HOST=mysql
+      - DB_NAME=user_db
+      - DB_USER=ecommerce
+      - DB_PASSWORD=ecommerce_pass_123
+    depends_on:
+      mysql:
+        condition: service_healthy
     networks:
       - ecommerce-network
 
@@ -13,10 +39,15 @@ services:
       context: ./product_service
     container_name: product-service
     environment:
-      - DOCKER_ENV=1
+      - DB_HOST=mysql
+      - DB_NAME=product_db
+      - DB_USER=ecommerce
+      - DB_PASSWORD=ecommerce_pass_123
     volumes:
-      - product_service_data:/app/data
       - ./product_service/scripts:/app/scripts
+    depends_on:
+      mysql:
+        condition: service_healthy
     networks:
       - ecommerce-network
 
@@ -26,6 +57,13 @@ services:
     container_name: cart-service
     environment:
       - PRODUCT_SERVICE_URL=http://product-service:8000/api/products/
+      - DB_HOST=mysql
+      - DB_NAME=cart_db
+      - DB_USER=ecommerce
+      - DB_PASSWORD=ecommerce_pass_123
+    depends_on:
+      mysql:
+        condition: service_healthy
     networks:
       - ecommerce-network
 
@@ -35,6 +73,13 @@ services:
     container_name: order-service
     environment:
       - CART_SERVICE_URL=http://cart-service:8000/api/carts/
+      - DB_HOST=mysql
+      - DB_NAME=order_db
+      - DB_USER=ecommerce
+      - DB_PASSWORD=ecommerce_pass_123
+    depends_on:
+      mysql:
+        condition: service_healthy
     networks:
       - ecommerce-network
 
@@ -44,6 +89,13 @@ services:
     container_name: payment-service
     environment:
       - ORDER_SERVICE_URL=http://order-service:8000/api/orders/
+      - DB_HOST=mysql
+      - DB_NAME=payment_db
+      - DB_USER=ecommerce
+      - DB_PASSWORD=ecommerce_pass_123
+    depends_on:
+      mysql:
+        condition: service_healthy
     networks:
       - ecommerce-network
 
@@ -53,6 +105,13 @@ services:
     container_name: shipping-service
     environment:
       - ORDER_SERVICE_URL=http://order-service:8000/api/orders/
+      - DB_HOST=mysql
+      - DB_NAME=shipping_db
+      - DB_USER=ecommerce
+      - DB_PASSWORD=ecommerce_pass_123
+    depends_on:
+      mysql:
+        condition: service_healthy
     networks:
       - ecommerce-network
 
@@ -62,6 +121,13 @@ services:
     container_name: comment-rate-service
     environment:
       - ORDER_SERVICE_URL=http://order-service:8000/api/orders/
+      - DB_HOST=mysql
+      - DB_NAME=review_db
+      - DB_USER=ecommerce
+      - DB_PASSWORD=ecommerce_pass_123
+    depends_on:
+      mysql:
+        condition: service_healthy
     networks:
       - ecommerce-network
 
@@ -104,12 +170,20 @@ services:
       - NEO4J_USER=neo4j
       - NEO4J_PASSWORD=ecommerce123
       - OLLAMA_BASE_URL=http://ollama:11434
-      - OLLAMA_MODEL=gemma3:1b
+      - OLLAMA_MODEL=qwen2.5:3b
       - PRODUCT_SERVICE_URL=http://product-service:8000
       - ORDER_SERVICE_URL=http://order-service:8000
+      - DB_HOST=mysql
+      - DB_NAME=ai_db
+      - DB_USER=ecommerce
+      - DB_PASSWORD=ecommerce_pass_123
     depends_on:
-      - neo4j
-      - ollama
+      mysql:
+        condition: service_healthy
+      neo4j:
+        condition: service_started
+      ollama:
+        condition: service_started
     networks:
       - ecommerce-network
 
@@ -153,9 +227,9 @@ services:
       - api-gateway
 
 volumes:
+  mysql_data:
   neo4j_data:
   ollama_data:
-  product_service_data:
 
 networks:
   ecommerce-network:
