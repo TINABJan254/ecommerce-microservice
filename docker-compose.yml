@@ -12,6 +12,11 @@ services:
     build:
       context: ./product_service
     container_name: product-service
+    environment:
+      - DOCKER_ENV=1
+    volumes:
+      - product_service_data:/app/data
+      - ./product_service/scripts:/app/scripts
     networks:
       - ecommerce-network
 
@@ -150,6 +155,7 @@ services:
 volumes:
   neo4j_data:
   ollama_data:
+  product_service_data:
 
 networks:
   ecommerce-network:
