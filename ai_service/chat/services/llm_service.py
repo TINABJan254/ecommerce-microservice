@@ -57,6 +57,9 @@ class LLMService:
             "model": self.model,
             "prompt": prompt,
             "stream": False,
+            "options": {
+                "temperature": 0.0,
+            },
         }
         if system_prompt:
             payload["system"] = system_prompt
@@ -106,6 +109,9 @@ class LLMService:
             "model": self.model,
             "messages": all_messages,
             "stream": False,
+            "options": {
+                "temperature": 0.0,
+            },
         }
 
         try:

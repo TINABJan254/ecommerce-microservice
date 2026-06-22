@@ -4,3 +4,4 @@ PyJWT==2.13.0
 requests==2.34.2
 neo4j==5.28.1
 mysqlclient==2.2.7
+qdrant-client==1.14.2

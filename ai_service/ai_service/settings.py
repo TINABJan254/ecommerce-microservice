@@ -154,8 +154,12 @@ NEO4J_PASSWORD = os.getenv('NEO4J_PASSWORD', 'ecommerce123')
 
 # Ollama LLM Configuration
 OLLAMA_BASE_URL = os.getenv('OLLAMA_BASE_URL', 'http://localhost:11434')
-OLLAMA_MODEL = os.getenv('OLLAMA_MODEL', 'qwen2.5:3b')
+OLLAMA_MODEL    = os.getenv('OLLAMA_MODEL',    'qwen2.5:3b')
+EMBEDDING_MODEL = os.getenv('EMBEDDING_MODEL', 'nomic-embed-text')
+
+# Qdrant Vector Store Configuration
+QDRANT_URL = os.getenv('QDRANT_URL', 'http://localhost:6333')
 
 # Internal Service URLs
 PRODUCT_SERVICE_URL = os.getenv('PRODUCT_SERVICE_URL', 'http://localhost:8001')
-ORDER_SERVICE_URL = os.getenv('ORDER_SERVICE_URL', 'http://localhost:8003')
+ORDER_SERVICE_URL   = os.getenv('ORDER_SERVICE_URL',   'http://localhost:8003')

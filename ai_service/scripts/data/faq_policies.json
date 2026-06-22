@@ -1,0 +1,227 @@
+{
+  "metadata": {
+    "version": "1.0",
+    "shop_name": "T-Ecommerce",
+    "description": "FAQ và chính sách của T-Ecommerce — dùng cho RAG chatbot vector search",
+    "last_updated": "2026-06-22"
+  },
+  "entries": [
+
+    // =====================================================================
+    // SECTION: FAQ — TÀI KHOẢN & ĐĂNG KÝ
+    // =====================================================================
+    {
+      "id": "faq_001",
+      "section": "account",
+      "question": "Làm thế nào để đăng ký tài khoản T-Ecommerce?",
+      "content": "Để đăng ký tài khoản T-Ecommerce, bạn truy cập trang chủ và nhấn nút 'Đăng ký'. Điền đầy đủ thông tin: họ tên, email, số điện thoại và mật khẩu (tối thiểu 6 ký tự). Sau khi đăng ký thành công, hệ thống sẽ tự động tạo giỏ hàng cho bạn.",
+      "keywords": ["đăng ký", "tạo tài khoản", "register", "sign up", "mở tài khoản"]
+    },
+    {
+      "id": "faq_002",
+      "section": "account",
+      "question": "Tôi quên mật khẩu phải làm sao?",
+      "content": "Nếu quên mật khẩu, nhấn vào 'Quên mật khẩu' ở trang đăng nhập. Nhập email đăng ký, hệ thống sẽ gửi link đặt lại mật khẩu về email của bạn. Link có hiệu lực trong 24 giờ.",
+      "keywords": ["quên mật khẩu", "reset password", "đặt lại mật khẩu", "forgot password"]
+    },
+    {
+      "id": "faq_003",
+      "section": "account",
+      "question": "Làm thế nào để thay đổi thông tin cá nhân?",
+      "content": "Đăng nhập vào tài khoản, vào mục 'Tài khoản của tôi' → 'Thông tin cá nhân'. Bạn có thể cập nhật: họ tên, số điện thoại, địa chỉ giao hàng và ảnh đại diện. Lưu lại sau khi chỉnh sửa.",
+      "keywords": ["thay đổi thông tin", "cập nhật tài khoản", "hồ sơ", "profile", "địa chỉ giao hàng"]
+    },
+    {
+      "id": "faq_004",
+      "section": "account",
+      "question": "Một người có thể tạo nhiều tài khoản không?",
+      "content": "Mỗi email chỉ đăng ký được một tài khoản trên T-Ecommerce. Chúng tôi khuyến khích mỗi người sử dụng một tài khoản duy nhất để bảo đảm quyền lợi và trải nghiệm mua sắm tốt nhất.",
+      "keywords": ["nhiều tài khoản", "tạo nhiều tài khoản", "một email một tài khoản"]
+    },
+
+    // =====================================================================
+    // SECTION: FAQ — ĐẶT HÀNG & ĐƠN HÀNG
+    // =====================================================================
+    {
+      "id": "faq_005",
+      "section": "order",
+      "question": "Làm thế nào để đặt hàng trên T-Ecommerce?",
+      "content": "Để đặt hàng: (1) Tìm sản phẩm và nhấn 'Thêm vào giỏ hàng'. (2) Vào giỏ hàng, kiểm tra số lượng và tổng tiền. (3) Nhấn 'Đặt hàng', điền địa chỉ giao hàng và ghi chú nếu cần. (4) Chọn phương thức thanh toán và xác nhận đơn hàng.",
+      "keywords": ["cách đặt hàng", "order", "mua hàng", "thêm vào giỏ", "checkout"]
+    },
+    {
+      "id": "faq_006",
+      "section": "order",
+      "question": "Tôi có thể hủy đơn hàng không?",
+      "content": "Bạn có thể hủy đơn hàng khi đơn đang ở trạng thái PENDING (chờ xử lý). Vào mục 'Đơn hàng của tôi', chọn đơn cần hủy và nhấn 'Hủy đơn'. Khi đơn đã chuyển sang trạng thái PAID hoặc SHIPPED, bạn không thể hủy mà cần liên hệ với chúng tôi để được hỗ trợ.",
+      "keywords": ["hủy đơn hàng", "cancel order", "hủy đơn", "không nhận hàng"]
+    },
+    {
+      "id": "faq_007",
+      "section": "order",
+      "question": "Trạng thái đơn hàng có ý nghĩa gì?",
+      "content": "Các trạng thái đơn hàng trên T-Ecommerce: PENDING — đơn chờ xác nhận thanh toán. PAID — đã thanh toán thành công, đang chuẩn bị hàng. SHIPPED — hàng đã được giao cho đơn vị vận chuyển. CANCELED — đơn đã bị hủy.",
+      "keywords": ["trạng thái đơn hàng", "pending", "paid", "shipped", "canceled", "đơn hàng đang ở đâu"]
+    },
+    {
+      "id": "faq_008",
+      "section": "order",
+      "question": "Tôi có thể xem lịch sử mua hàng ở đâu?",
+      "content": "Lịch sử mua hàng của bạn có thể xem trong mục 'Đơn hàng của tôi' sau khi đăng nhập. Tại đây hiển thị tất cả đơn hàng kèm trạng thái, ngày đặt và tổng tiền.",
+      "keywords": ["lịch sử mua hàng", "order history", "đơn hàng của tôi", "xem đơn hàng cũ"]
+    },
+
+    // =====================================================================
+    // SECTION: SHIPPING — CHÍNH SÁCH GIAO HÀNG
+    // =====================================================================
+    {
+      "id": "ship_001",
+      "section": "shipping_policy",
+      "question": "T-Ecommerce giao hàng đến những khu vực nào?",
+      "content": "T-Ecommerce giao hàng toàn quốc 63 tỉnh thành Việt Nam, bao gồm cả các khu vực vùng sâu, vùng xa và hải đảo. Thời gian giao hàng có thể khác nhau tùy khu vực.",
+      "keywords": ["giao hàng khu vực", "ship đến đâu", "phạm vi giao hàng", "toàn quốc", "tỉnh thành"]
+    },
+    {
+      "id": "ship_002",
+      "section": "shipping_policy",
+      "question": "Phí giao hàng là bao nhiêu?",
+      "content": "Phí giao hàng của T-Ecommerce: Nội thành Hà Nội và TP. Hồ Chí Minh: 25.000₫. Các tỉnh thành khác khu vực miền Bắc và miền Nam: 35.000₫. Miền Trung và Tây Nguyên: 40.000₫. Hải đảo và vùng xa: 60.000₫. MIỄN PHÍ giao hàng cho đơn hàng từ 500.000₫ trở lên.",
+      "keywords": ["phí giao hàng", "phí ship", "chi phí vận chuyển", "free ship", "miễn phí giao hàng", "bao nhiêu tiền ship"]
+    },
+    {
+      "id": "ship_003",
+      "section": "shipping_policy",
+      "question": "Thời gian giao hàng mất bao lâu?",
+      "content": "Thời gian giao hàng dự kiến: Nội thành Hà Nội và TP. Hồ Chí Minh: 1-2 ngày làm việc. Các tỉnh thành khác: 3-5 ngày làm việc. Miền Trung, Tây Nguyên: 4-6 ngày làm việc. Hải đảo, vùng xa: 7-10 ngày làm việc. Thời gian tính từ khi đơn hàng được xác nhận thanh toán.",
+      "keywords": ["thời gian giao hàng", "bao lâu nhận được hàng", "mấy ngày", "delivery time", "khi nào nhận hàng"]
+    },
+    {
+      "id": "ship_004",
+      "section": "shipping_policy",
+      "question": "Đơn vị vận chuyển nào T-Ecommerce sử dụng?",
+      "content": "T-Ecommerce hợp tác với các đơn vị vận chuyển uy tín: Giao Hàng Nhanh (GHN), Giao Hàng Tiết Kiệm (GHTK), và J&T Express. Đơn vị vận chuyển được phân bổ tự động dựa trên khu vực giao hàng để đảm bảo tốc độ và chất lượng.",
+      "keywords": ["đơn vị vận chuyển", "GHN", "GHTK", "J&T", "công ty giao hàng", "carrier", "shipper"]
+    },
+    {
+      "id": "ship_005",
+      "section": "shipping_policy",
+      "question": "Làm thế nào để theo dõi đơn hàng đang vận chuyển?",
+      "content": "Sau khi đơn hàng được giao cho đơn vị vận chuyển (trạng thái SHIPPED), bạn có thể theo dõi trong mục 'Đơn hàng của tôi' → chọn đơn → xem 'Thông tin vận chuyển'. Hệ thống hiển thị đơn vị vận chuyển, mã vận đơn và thời gian dự kiến nhận hàng.",
+      "keywords": ["theo dõi đơn hàng", "track order", "tracking", "mã vận đơn", "hàng đang ở đâu", "vị trí hàng"]
+    },
+
+    // =====================================================================
+    // SECTION: RETURN — CHÍNH SÁCH ĐỔI TRẢ & HOÀN TIỀN
+    // =====================================================================
+    {
+      "id": "ret_001",
+      "section": "return_policy",
+      "question": "Tôi có thể đổi trả hàng không? Điều kiện là gì?",
+      "content": "T-Ecommerce chấp nhận đổi/trả hàng trong vòng 7 ngày kể từ ngày nhận hàng. Điều kiện: sản phẩm còn nguyên vẹn, chưa qua sử dụng, còn đầy đủ bao bì và phụ kiện đi kèm, có hóa đơn mua hàng. Một số sản phẩm không áp dụng đổi trả: đồ lót, mỹ phẩm đã dùng, thực phẩm.",
+      "keywords": ["đổi trả hàng", "trả hàng", "return", "refund", "đổi hàng", "chính sách đổi trả", "7 ngày"]
+    },
+    {
+      "id": "ret_002",
+      "section": "return_policy",
+      "question": "Thủ tục đổi trả hàng như thế nào?",
+      "content": "Quy trình đổi trả: (1) Liên hệ bộ phận CSKH qua hotline 1900-xxxx hoặc email support@t-ecommerce.vn trong vòng 7 ngày nhận hàng. (2) Cung cấp mã đơn hàng, lý do đổi trả và hình ảnh sản phẩm. (3) Nhận xác nhận và hướng dẫn gửi hàng về. (4) Sau khi nhận và kiểm tra hàng, T-Ecommerce sẽ đổi hàng mới hoặc hoàn tiền trong 3-5 ngày làm việc.",
+      "keywords": ["thủ tục đổi trả", "cách đổi hàng", "quy trình trả hàng", "hướng dẫn đổi trả", "liên hệ đổi trả"]
+    },
+    {
+      "id": "ret_003",
+      "section": "return_policy",
+      "question": "Tôi có được hoàn tiền không? Bao lâu thì nhận được?",
+      "content": "T-Ecommerce hoàn tiền 100% trong các trường hợp: hàng bị lỗi do nhà sản xuất, hàng không đúng mô tả, hàng giao sai. Thời gian hoàn tiền: 3-5 ngày làm việc sau khi xác nhận đổi trả. Tiền được hoàn qua phương thức thanh toán ban đầu (chuyển khoản hoặc ví điện tử).",
+      "keywords": ["hoàn tiền", "refund", "tiền trả lại", "bao lâu hoàn tiền", "hoàn 100%"]
+    },
+    {
+      "id": "ret_004",
+      "section": "return_policy",
+      "question": "Ai chịu phí vận chuyển khi đổi trả?",
+      "content": "Phí vận chuyển đổi trả: Nếu lỗi do T-Ecommerce (sản phẩm lỗi, giao sai hàng): T-Ecommerce chịu toàn bộ phí vận chuyển 2 chiều. Nếu khách hàng đổi ý (không thích, chọn nhầm kích cỡ...): khách hàng chịu phí vận chuyển chiều gửi lại.",
+      "keywords": ["phí vận chuyển đổi trả", "ai chịu phí ship đổi trả", "chi phí trả hàng"]
+    },
+
+    // =====================================================================
+    // SECTION: PAYMENT — THANH TOÁN
+    // =====================================================================
+    {
+      "id": "pay_001",
+      "section": "payment_policy",
+      "question": "T-Ecommerce hỗ trợ những phương thức thanh toán nào?",
+      "content": "T-Ecommerce hỗ trợ các phương thức thanh toán: (1) Thanh toán khi nhận hàng (COD) — chỉ áp dụng cho đơn dưới 5.000.000₫. (2) Chuyển khoản ngân hàng — Vietcombank, Techcombank, MB Bank, BIDV. (3) Ví điện tử — MoMo, ZaloPay, VNPay. (4) Thẻ tín dụng/ghi nợ — Visa, Mastercard, JCB.",
+      "keywords": ["phương thức thanh toán", "cách thanh toán", "COD", "chuyển khoản", "MoMo", "ZaloPay", "VNPay", "thẻ tín dụng", "thanh toán tiền mặt"]
+    },
+    {
+      "id": "pay_002",
+      "section": "payment_policy",
+      "question": "Thanh toán khi nhận hàng (COD) có áp dụng cho tất cả đơn hàng không?",
+      "content": "Thanh toán khi nhận hàng (COD) áp dụng cho đơn hàng có giá trị dưới 5.000.000₫ và trong khu vực giao hàng tiêu chuẩn (không áp dụng cho hải đảo). Đơn hàng trên 5 triệu yêu cầu thanh toán trực tuyến để bảo đảm an toàn.",
+      "keywords": ["COD", "thanh toán khi nhận hàng", "tiền mặt", "cash on delivery", "trả tiền khi nhận"]
+    },
+    {
+      "id": "pay_003",
+      "section": "payment_policy",
+      "question": "Thanh toán có an toàn không?",
+      "content": "T-Ecommerce sử dụng hệ thống bảo mật SSL 256-bit, đạt tiêu chuẩn PCI-DSS cho thanh toán thẻ. Thông tin thẻ và tài khoản của bạn được mã hóa hoàn toàn. Chúng tôi không lưu trữ thông tin thẻ tín dụng sau giao dịch.",
+      "keywords": ["bảo mật thanh toán", "an toàn thanh toán", "SSL", "thông tin thẻ có an toàn", "bảo mật thông tin"]
+    },
+    {
+      "id": "pay_004",
+      "section": "payment_policy",
+      "question": "Tôi có thể dùng mã giảm giá khi thanh toán không?",
+      "content": "Hiện tại T-Ecommerce đang phát triển tính năng mã giảm giá (voucher). Theo dõi các chương trình khuyến mãi trên trang chủ và fanpage để cập nhật các ưu đãi mới nhất.",
+      "keywords": ["mã giảm giá", "voucher", "coupon", "discount", "khuyến mãi", "ưu đãi"]
+    },
+
+    // =====================================================================
+    // SECTION: PRODUCT — CHÍNH SÁCH SẢN PHẨM & BẢO HÀNH
+    // =====================================================================
+    {
+      "id": "prod_001",
+      "section": "product_policy",
+      "question": "Sản phẩm trên T-Ecommerce có chính sách bảo hành không?",
+      "content": "Chính sách bảo hành theo loại sản phẩm: Điện tử (tai nghe, sạc, thiết bị công nghệ): bảo hành 12 tháng. Đồng hồ: bảo hành 12-24 tháng tùy thương hiệu. Thể thao, túi xách: bảo hành 3-6 tháng lỗi sản xuất. Quần áo, sách, mỹ phẩm: không áp dụng bảo hành nhưng được đổi trả nếu hàng lỗi.",
+      "keywords": ["bảo hành", "warranty", "bảo hành bao lâu", "thời gian bảo hành", "chế độ bảo hành"]
+    },
+    {
+      "id": "prod_002",
+      "section": "product_policy",
+      "question": "Sản phẩm trên T-Ecommerce có chính hãng không?",
+      "content": "T-Ecommerce cam kết 100% hàng chính hãng, có nguồn gốc rõ ràng. Tất cả sản phẩm đều có hóa đơn VAT và giấy tờ nhập khẩu (với hàng ngoại). Nếu phát hiện hàng giả, hàng nhái, bạn sẽ được hoàn tiền 200% và nhận thêm voucher bù đắp.",
+      "keywords": ["hàng chính hãng", "hàng xịn", "hàng giả", "hàng nhái", "chính hãng", "nguồn gốc sản phẩm"]
+    },
+    {
+      "id": "prod_003",
+      "section": "product_policy",
+      "question": "Làm thế nào để đánh giá sản phẩm sau khi mua?",
+      "content": "Sau khi mua và nhận hàng thành công, bạn có thể vào 'Đơn hàng của tôi', chọn sản phẩm đã mua và nhấn 'Đánh giá'. Mỗi sản phẩm chỉ được đánh giá một lần. Chỉ khách hàng đã mua sản phẩm mới có thể đánh giá — giúp đảm bảo đánh giá trung thực.",
+      "keywords": ["đánh giá sản phẩm", "review", "nhận xét", "rating", "sao", "bình luận sản phẩm"]
+    },
+
+    // =====================================================================
+    // SECTION: FAQ — HỖ TRỢ KHÁCH HÀNG
+    // =====================================================================
+    {
+      "id": "faq_009",
+      "section": "support",
+      "question": "Tôi liên hệ hỗ trợ bằng cách nào?",
+      "content": "Kênh hỗ trợ khách hàng T-Ecommerce: Hotline: 1900-1234 (8:00-22:00, thứ 2 đến chủ nhật). Email: support@t-ecommerce.vn (phản hồi trong 24 giờ). Chat trực tiếp với AI trợ lý ngay trên website. Fanpage Facebook: T-Ecommerce Official.",
+      "keywords": ["liên hệ hỗ trợ", "hotline", "customer service", "CSKH", "email hỗ trợ", "chat hỗ trợ"]
+    },
+    {
+      "id": "faq_010",
+      "section": "support",
+      "question": "T-Ecommerce có ứng dụng điện thoại không?",
+      "content": "Hiện tại T-Ecommerce đang phát triển ứng dụng di động cho iOS và Android, dự kiến ra mắt trong Q3/2026. Trong thời gian này, bạn có thể mua sắm thuận tiện qua trình duyệt điện thoại — giao diện đã được tối ưu cho mobile.",
+      "keywords": ["app", "ứng dụng", "mobile app", "điện thoại", "iOS", "Android", "tải app"]
+    },
+    {
+      "id": "faq_011",
+      "section": "support",
+      "question": "Tôi muốn trở thành người bán hàng trên T-Ecommerce?",
+      "content": "T-Ecommerce hiện chưa mở tính năng bán hàng cho cá nhân/doanh nghiệp bên ngoài. Toàn bộ sản phẩm được quản lý tập trung bởi đội ngũ T-Ecommerce để đảm bảo chất lượng. Chúng tôi sẽ thông báo khi mở tính năng Marketplace.",
+      "keywords": ["bán hàng", "người bán", "seller", "shop", "mở shop", "kinh doanh", "marketplace"]
+    }
+  ]
+}
